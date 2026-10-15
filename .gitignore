@@ -1,0 +1,13 @@
+venv/
+backend/venv/
+__pycache__/
+*.py[cod]
+*.db
+backend/tenant_databases/
+backend/backups/
+backend/.secret_key
+.env
+.env.*
+!.env.example
+node_modules/
+.DS_Store

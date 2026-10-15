@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="icon" type="image/png" href="../image/favicon_circle.png?v=20261015">
+
+    <title>Saravanan Rice Mill Billing</title>
+
+    <!-- Bootstrap 5 -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/style.css?v=20261015-footer-bottom">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(255, 255, 255, .85) 0 2px, transparent 3px),
+                radial-gradient(circle at 85% 78%, rgba(255, 255, 255, .7) 0 2px, transparent 3px),
+                linear-gradient(135deg, #93c5fd 0%, #bfdbfe 48%, #60a5fa 100%);
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            padding: 20px 15px;
+
+            font-family:
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                Roboto,
+                "Helvetica Neue",
+                Arial,
+                sans-serif;
+
+            color: #0f172a;
+        }
+
+        /* ==========================================
+           MAIN AUTH CONTAINER
+        ========================================== */
+
+        .auth-container {
+            width: 100%;
+            max-width: 440px;
+            min-height: 500px;
+
+            background: #ffffff;
+
+            border: 1px solid #bfdbfe;
+            border-radius: 20px;
+
+            padding: 22px 26px;
+
+            box-shadow:
+                0 20px 45px rgba(30, 64, 175, 0.12),
+                0 4px 16px rgba(59, 130, 246, 0.06);
+
+            color: #0f172a;
+
+            animation: auth-card-enter 0.55s cubic-bezier(.2, .75, .3, 1) both;
+        }
+
+        @keyframes auth-card-enter {
+            from { opacity: 0; transform: translateY(16px) scale(.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* ==========================================
+           BUSINESS HEADER
+        ========================================== */
+
+        .auth-logo-badge {
+            display: inline-flex;
+
+            align-items: center;
+            justify-content: center;
+
+            width: 76px;
+            height: 76px;
+
+            border-radius: 50%;
+
+            background: #ffffff;
+
+            border: 3px solid #2563eb;
+
+            box-shadow:
+                0 8px 24px rgba(37, 99, 235, 0.22);
+
+            margin-bottom: 7px;
+
+            overflow: hidden;
+
+            animation: auth-logo-pulse 3.2s ease-in-out infinite;
+        }
+
+        @keyframes auth-logo-pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 8px 24px rgba(37, 99, 235, .18); }
+            50% { transform: scale(1.035); box-shadow: 0 10px 28px rgba(37, 99, 235, .30); }
+        }
+
+        .auth-logo {
+            width: 100%;
+            height: 100%;
+
+            object-fit: cover;
+        }
+
+        /*
+           IMPORTANT:
+           This is the permanent application name.
+           It will NOT change after registration.
+        */
+
+        .logo-title {
+            font-size: 20px;
+
+            font-weight: 800;
+
+            letter-spacing: 0.5px;
+
+            color: #1e3a8a;
+
+            line-height: 1.3;
+        }
+
+        /* ==========================================
+           LOGIN / REGISTER SWITCHER
+           FIXED POSITION
+        ========================================== */
+
+        .auth-nav {
+            display: flex;
+
+            background: #f1f5f9;
+
+            border-radius: 12px;
+
+            padding: 4px;
+
+            margin-bottom: 14px;
+
+            border: 1px solid #e2e8f0;
+
+            height: 44px;
+        }
+
+        .auth-nav-btn {
+            flex: 1;
+
+            height: 34px;
+
+            padding: 8px 14px;
+
+            border: none;
+
+            background: transparent;
+
+            color: #475569;
+
+            font-weight: 600;
+
+            font-size: 13.5px;
+
+            border-radius: 9px;
+
+            transition: all 0.25s ease;
+
+            cursor: pointer;
+        }
+
+        .auth-nav-btn:hover {
+            color: #1d4ed8;
+        }
+
+        .auth-nav-btn.active {
+            background: linear-gradient(
+                135deg,
+                #2563eb,
+                #1d4ed8
+            );
+
+            color: #ffffff;
+
+            box-shadow:
+                0 4px 14px rgba(37, 99, 235, 0.35);
+        }
+
+        /* ==========================================
+           FORM AREA
+        ========================================== */
+
+        .auth-forms {
+            min-height: 0;
+        }
+
+        /* ==========================================
+           FORM LABEL
+        ========================================== */
+
+        .form-label {
+            font-size: 12.5px;
+
+            font-weight: 600;
+
+            color: #1e293b;
+
+            margin-bottom: 5px;
+        }
+
+        /* ==========================================
+           INPUT
+        ========================================== */
+
+        .form-control {
+            background: #f8fafc;
+
+            border: 1.5px solid #cbd5e1;
+
+            color: #0f172a;
+
+            border-radius: 10px;
+
+            padding: 8px 12px;
+
+            font-size: 13px;
+
+            transition: all 0.2s ease;
+        }
+
+        .form-control:focus {
+            background: #ffffff;
+
+            border-color: #2563eb;
+
+            color: #0f172a;
+
+            box-shadow:
+                0 0 0 3.5px rgba(37, 99, 235, 0.16);
+        }
+
+        .form-control::placeholder {
+            color: #94a3b8;
+
+            font-size: 13px;
+        }
+
+        #registerForm .form-label {
+            font-size: 11.5px;
+            margin-bottom: 3px;
+        }
+
+        #registerForm .form-control {
+            height: 35px;
+            padding: 6px 9px;
+            font-size: 12.5px;
+        }
+
+        /* ==========================================
+           SUBMIT BUTTON
+        ========================================== */
+
+        .submit-btn {
+            width: 100%;
+
+            padding: 9px 12px;
+
+            font-weight: 700;
+
+            font-size: 14px;
+
+            border-radius: 10px;
+
+            background: linear-gradient(
+                135deg,
+                #2563eb,
+                #1d4ed8
+            );
+
+            border: none;
+
+            color: #ffffff;
+
+            box-shadow:
+                0 6px 18px rgba(37, 99, 235, 0.3);
+
+            transition: all 0.2s ease;
+
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background: linear-gradient(
+                135deg,
+                #1d4ed8,
+                #1e40af
+            );
+
+            transform: translateY(-1px);
+
+            box-shadow:
+                0 8px 22px rgba(37, 99, 235, 0.4);
+
+            color: #ffffff;
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.7;
+
+            cursor: not-allowed;
+
+            transform: none;
+        }
+
+        /* ==========================================
+           LINKS
+        ========================================== */
+
+        .auth-toggle-link {
+            color: #2563eb;
+
+            text-decoration: none;
+
+            font-weight: 600;
+
+            font-size: 13px;
+
+            transition: color 0.2s;
+
+            cursor: pointer;
+        }
+
+        .auth-toggle-link:hover {
+            color: #1e40af;
+
+            text-decoration: underline;
+        }
+
+        /* ==========================================
+           LANGUAGE SWITCHER
+        ========================================== */
+
+        .lang-set {
+            color: #64748b;
+
+            font-size: 13px;
+
+            font-weight: 600;
+
+            transition: color 0.2s;
+
+            cursor: pointer;
+        }
+
+        .lang-set:hover {
+            color: #2563eb;
+        }
+
+        /* ==========================================
+           ALERT
+        ========================================== */
+
+        .alert-custom {
+            border-radius: 10px;
+
+            font-size: 13px;
+
+            padding: 10px 14px;
+        }
+
+        /* ==========================================
+           MOBILE
+        ========================================== */
+
+        @media (max-width: 576px) {
+
+            body {
+                align-items: flex-start;
+
+                padding: 15px 10px;
+            }
+
+            .auth-container {
+                max-width: 100%;
+
+                padding: 20px 16px;
+
+                border-radius: 20px;
+            }
+
+            .auth-logo-badge {
+                width: 68px;
+
+                height: 68px;
+            }
+
+            .logo-title {
+                font-size: 18px;
+            }
+
+            .auth-nav {
+                height: 44px;
+            }
+
+            .auth-nav-btn {
+                height: 34px;
+
+                font-size: 13px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .auth-container,
+            .auth-logo-badge {
+                animation: none;
+            }
+        }
+    </style>
+</head>
+
+
+<body>
+
+    <div class="auth-container">
+
+        <!-- ==========================================
+             PERMANENT WEBSITE / APPLICATION HEADER
+             THIS NAME DOES NOT CHANGE
+        ========================================== -->
+
+        <div class="text-center mb-3">
+
+            <div class="auth-logo-badge">
+
+                <img
+                    src="../image/saravanan_logo.jpg"
+                    alt="Saravanan Rice Mill Logo"
+                    class="auth-logo">
+
+            </div>
+
+            <div class="logo-title">
+                SARAVANAN RICE MILL BILLING 
+            </div>
+
+        </div>
+
+
+        <!-- ==========================================
+             GLOBAL ERROR
+        ========================================== -->
+
+        <div
+            id="authErrorMessage"
+            class="alert alert-danger alert-custom mb-3 d-none"
+            role="alert">
+        </div>
+
+
+        <!-- ==========================================
+             GLOBAL SUCCESS
+        ========================================== -->
+
+        <div
+            id="authSuccessMessage"
+            class="alert alert-success alert-custom mb-3 d-none"
+            role="alert">
+        </div>
+
+
+        <!-- ==========================================
+             FORMS
+        ========================================== -->
+
+        <div class="auth-nav" role="tablist" aria-label="Account access">
+            <button type="button" id="tabLoginBtn" class="auth-nav-btn active" onclick="switchAuthTab('login')" data-i18n="login.tabLogin">Login</button>
+            <button type="button" id="tabRegisterBtn" class="auth-nav-btn" onclick="switchAuthTab('register')" data-i18n="login.tabRegister">Register</button>
+        </div>
+
+        <div class="auth-forms">
+
+
+            <!-- ======================================
+                 LOGIN FORM
+            ====================================== -->
+
+            <form id="loginForm">
+
+                <div class="mb-3">
+
+                    <label
+                        class="form-label"
+                        data-i18n="login.usernameLabel">
+
+                        Username
+
+                    </label>
+
+                    <input
+                        type="text"
+                        id="username"
+                        class="form-control"
+                        placeholder="Enter username"
+                        data-i18n-placeholder="login.usernamePlaceholder"
+                        required
+                        autocomplete="username">
+
+                </div>
+
+
+                <div class="mb-3">
+
+                    <label
+                        class="form-label"
+                        data-i18n="login.passwordLabel">
+
+                        Password
+
+                    </label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        class="form-control"
+                        placeholder="Enter password"
+                        data-i18n-placeholder="login.passwordPlaceholder"
+                        required
+                        autocomplete="current-password">
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="submit-btn mt-2"
+                    id="loginSubmitBtn"
+                    data-i18n="login.loginBtn">
+
+                    Login
+
+                </button>
+
+            </form>
+
+            <form id="registerForm" class="d-none">
+                <div class="row g-2">
+                    <div class="col-12 mb-2">
+                        <label class="form-label" for="regOwnerName" data-i18n="login.ownerNameLabel">First Name</label>
+                        <input type="text" id="regOwnerName" class="form-control" placeholder="Enter your name" data-i18n-placeholder="login.ownerNamePlaceholder" required autocomplete="name">
+                    </div>
+                    <div class="col-6 mb-2">
+                        <label class="form-label" for="regPhone" data-i18n="login.phoneLabel">Phone Number</label>
+                        <input type="tel" id="regPhone" class="form-control" placeholder="10-digit phone number" data-i18n-placeholder="login.phonePlaceholder" required inputmode="numeric" maxlength="10" autocomplete="tel">
+                    </div>
+                    <div class="col-6 mb-2">
+                        <label class="form-label" for="regEmail" data-i18n="login.emailLabel">Email</label>
+                        <input type="email" id="regEmail" class="form-control" placeholder="name@example.com" data-i18n-placeholder="login.emailPlaceholder" required autocomplete="email">
+                    </div>
+
+                    <div class="col-6 mb-2">
+                        <label class="form-label" for="regUsername" data-i18n="login.regUsernameLabel">Username</label>
+                        <input type="text" id="regUsername" class="form-control" placeholder="Choose a username" required autocomplete="username">
+                    </div>
+                    <div class="col-6 mb-2">
+                        <label class="form-label" for="regMillName" data-i18n="login.millNameLabel">Rice Mill Name</label>
+                        <input type="text" id="regMillName" class="form-control" placeholder="Enter rice mill name" data-i18n-placeholder="login.millNamePlaceholder" required autocomplete="organization">
+                    </div>
+
+                    <div class="col-6 mb-2">
+                        <label class="form-label" for="regPassword" data-i18n="login.regPasswordLabel">Password</label>
+                        <input type="password" id="regPassword" class="form-control" placeholder="Choose a password" required autocomplete="new-password">
+                    </div>
+                    <div class="col-6 mb-2">
+                        <label class="form-label" for="regConfirmPassword" data-i18n="login.confirmPasswordLabel">Confirm Password</label>
+                        <input type="password" id="regConfirmPassword" class="form-control" placeholder="Confirm your password" required autocomplete="new-password">
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn mt-2" id="regSubmitBtn" data-i18n="login.registerBtn">Create Account &amp; Start</button>
+            </form>
+
+        </div>
+
+
+        <!-- ==========================================
+             LANGUAGE SWITCHER
+        ========================================== -->
+
+        <div class="text-center mt-3 pt-2 border-top">
+
+            <span
+                class="lang-set"
+                data-lang-set="en"
+                role="button">
+
+                English
+
+            </span>
+
+            <span class="mx-2 text-muted">
+                |
+            </span>
+
+            <span
+                class="lang-set"
+                data-lang-set="ta"
+                role="button">
+
+                தமிழ்
+
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- Bootstrap JS -->
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+
+    <!-- Language -->
+
+    <script src="../js/language.js?v=20261015-account-profile-cache"></script>
+
+
+    <!-- Login Controller -->
+
+    <script src="../js/login.js?v=20261015-account-layout"></script>
+
+</body>
+
+</html>

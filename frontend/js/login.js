@@ -1,0 +1,710 @@
+"use strict";
+
+/* ==========================================
+   SARAVANAN RICE MILL BILLING
+   LOGIN & REGISTRATION CONTROLLER
+========================================== */
+
+
+/* ==========================================
+   FASTAPI URL
+========================================== */
+
+const AUTH_LOGIN_URL =
+    "http://127.0.0.1:8000/auth/login";
+
+const AUTH_REGISTER_URL =
+    "http://127.0.0.1:8000/auth/register";
+
+
+/* ==========================================
+   APPLICATION NAME
+   THIS NEVER CHANGES
+========================================== */
+
+const APPLICATION_NAME =
+    "SARAVANAN RICE MILL BILLING";
+
+
+/* ==========================================
+   TAB SWITCHING
+========================================== */
+
+function switchAuthTab(tab) {
+
+    const loginForm =
+        document.getElementById("loginForm");
+
+    const registerForm =
+        document.getElementById("registerForm");
+
+    const tabLoginBtn =
+        document.getElementById("tabLoginBtn");
+
+    const tabRegisterBtn =
+        document.getElementById("tabRegisterBtn");
+
+    const errBox =
+        document.getElementById("authErrorMessage");
+
+    const succBox =
+        document.getElementById("authSuccessMessage");
+
+
+    /* Clear messages */
+
+    if (errBox) {
+        errBox.classList.add("d-none");
+    }
+
+    if (succBox) {
+        succBox.classList.add("d-none");
+    }
+
+
+    /* REGISTER */
+
+    if (tab === "register") {
+
+        if (loginForm) {
+            loginForm.classList.add("d-none");
+        }
+
+        if (registerForm) {
+            registerForm.classList.remove("d-none");
+        }
+
+        if (tabLoginBtn) {
+            tabLoginBtn.classList.remove("active");
+        }
+
+        if (tabRegisterBtn) {
+            tabRegisterBtn.classList.add("active");
+        }
+
+
+        const firstInput =
+            document.getElementById("regOwnerName");
+
+        if (firstInput) {
+            firstInput.focus();
+        }
+
+    }
+
+
+    /* LOGIN */
+
+    else {
+
+        if (registerForm) {
+            registerForm.classList.add("d-none");
+        }
+
+        if (loginForm) {
+            loginForm.classList.remove("d-none");
+        }
+
+        if (tabRegisterBtn) {
+            tabRegisterBtn.classList.remove("active");
+        }
+
+        if (tabLoginBtn) {
+            tabLoginBtn.classList.add("active");
+        }
+
+
+        const firstInput =
+            document.getElementById("username");
+
+        if (firstInput) {
+            firstInput.focus();
+        }
+    }
+}
+
+
+window.switchAuthTab = switchAuthTab;
+
+
+/* ==========================================
+   SHOW ERROR
+========================================== */
+
+function showAuthError(message) {
+
+    const errBox =
+        document.getElementById("authErrorMessage");
+
+    const succBox =
+        document.getElementById("authSuccessMessage");
+
+
+    if (succBox) {
+        succBox.classList.add("d-none");
+    }
+
+
+    if (errBox) {
+
+        errBox.textContent = message;
+
+        errBox.classList.remove("d-none");
+    }
+}
+
+
+/* ==========================================
+   SHOW SUCCESS
+========================================== */
+
+function showAuthSuccess(message) {
+
+    const errBox =
+        document.getElementById("authErrorMessage");
+
+    const succBox =
+        document.getElementById("authSuccessMessage");
+
+
+    if (errBox) {
+        errBox.classList.add("d-none");
+    }
+
+
+    if (succBox) {
+
+        succBox.textContent = message;
+
+        succBox.classList.remove("d-none");
+    }
+}
+
+
+/* ==========================================
+   LOGIN
+========================================== */
+
+const loginForm =
+    document.getElementById("loginForm");
+
+
+if (loginForm) {
+
+    loginForm.addEventListener(
+        "submit",
+        async function (event) {
+
+            event.preventDefault();
+
+
+            const username =
+                (
+                    document.getElementById("username")
+                    ?.value || ""
+                ).trim();
+
+
+            const password =
+                document.getElementById("password")
+                ?.value || "";
+
+
+            const submitBtn =
+                document.getElementById("loginSubmitBtn");
+
+
+            /* Validation */
+
+            if (!username || !password) {
+
+                showAuthError(
+                    "Please enter both username and password."
+                );
+
+                return;
+            }
+
+
+            /* Loading */
+
+            if (submitBtn) {
+
+                submitBtn.disabled = true;
+
+                submitBtn.innerHTML =
+                    `<span class="spinner-border spinner-border-sm me-2"></span>
+                     Logging in...`;
+            }
+
+
+            try {
+
+                const response =
+                    await fetch(AUTH_LOGIN_URL, {
+
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+
+                        body: JSON.stringify({
+
+                            username: username,
+
+                            password: password
+
+                        })
+
+                    });
+
+
+                /* SUCCESS */
+
+                if (response.ok) {
+
+                    const data =
+                        await response.json();
+
+                    // Profile data is loaded from this account's settings API.
+                    // Clear the previous account's locally cached mill profile.
+                    localStorage.removeItem("riceMillSettings");
+
+
+                    /* Save session */
+
+                    sessionStorage.setItem(
+                        "riceMillLoggedIn",
+                        "true"
+                    );
+
+
+                    if (data.access_token) {
+
+                        sessionStorage.setItem(
+                            "riceMillToken",
+                            data.access_token
+                        );
+                    }
+
+
+                    sessionStorage.setItem(
+                        "riceMillUser",
+                        JSON.stringify(data)
+                    );
+
+                    if (data.user_id != null) {
+                        const savedProfile = localStorage.getItem(`riceMillSettings:${data.user_id}`);
+                        if (savedProfile) localStorage.setItem("riceMillSettings", savedProfile);
+                    }
+
+
+                    /* Go Dashboard */
+
+                    window.location.href =
+                        "dashboard.html";
+
+                    return;
+                }
+
+
+                /* BACKEND ERROR */
+
+                const errData =
+                    await response
+                        .json()
+                        .catch(() => ({}));
+
+
+                showAuthError(
+                    errData.detail ||
+                    "Invalid username or password."
+                );
+
+            }
+
+
+            catch (networkError) {
+
+                console.error(
+                    "Login backend error:",
+                    networkError
+                );
+
+
+                /*
+                   IMPORTANT:
+
+                   No fake admin login here.
+
+                   If FastAPI is offline,
+                   show an error instead.
+                */
+
+                showAuthError(
+                    "Cannot connect to the server. Please make sure FastAPI is running."
+                );
+            }
+
+
+            finally {
+
+                if (submitBtn) {
+
+                    submitBtn.disabled = false;
+
+                    submitBtn.textContent =
+                        "Login";
+                }
+            }
+
+        }
+    );
+}
+
+
+/* ==========================================
+   REGISTRATION
+========================================== */
+
+const registerForm =
+    document.getElementById("registerForm");
+
+
+if (registerForm) {
+
+    registerForm.addEventListener(
+        "submit",
+        async function (event) {
+
+            event.preventDefault();
+
+
+            /* Get values */
+
+            const millName =
+                (
+                    document.getElementById("regMillName")
+                    ?.value || ""
+                ).trim();
+
+
+            const ownerName =
+                (
+                    document.getElementById("regOwnerName")
+                    ?.value || ""
+                ).trim();
+
+
+            const email =
+                (
+                    document.getElementById("regEmail")
+                    ?.value || ""
+                ).trim();
+
+
+            const phone =
+                (
+                    document.getElementById("regPhone")
+                    ?.value || ""
+                ).trim();
+
+
+            const username =
+                (
+                    document.getElementById("regUsername")
+                    ?.value || ""
+                ).trim();
+
+
+            const password =
+                document.getElementById("regPassword")
+                ?.value || "";
+
+
+            const confirmPassword =
+                document.getElementById("regConfirmPassword")
+                ?.value || "";
+
+
+            const submitBtn =
+                document.getElementById("regSubmitBtn");
+
+
+            /* ==========================================
+               VALIDATION
+            ========================================== */
+
+
+            if (
+                !millName ||
+                !ownerName ||
+                !email ||
+                !phone ||
+                !username ||
+                !password ||
+                !confirmPassword
+            ) {
+
+                showAuthError(
+                    "Please fill out all required fields."
+                );
+
+                return;
+            }
+
+
+            /* Phone validation */
+
+            const phonePattern =
+                /^[0-9]{10}$/;
+
+
+            if (!phonePattern.test(phone)) {
+
+                showAuthError(
+                    "Please enter a valid 10-digit phone number."
+                );
+
+                return;
+            }
+
+
+            /* Password validation */
+
+            if (password.length < 4) {
+
+                showAuthError(
+                    "Password must be at least 4 characters long."
+                );
+
+                return;
+            }
+
+
+            /* Confirm password */
+
+            if (password !== confirmPassword) {
+
+                showAuthError(
+                    "Passwords do not match!"
+                );
+
+                return;
+            }
+
+
+            /* ==========================================
+               LOADING
+            ========================================== */
+
+            if (submitBtn) {
+
+                submitBtn.disabled = true;
+
+                submitBtn.innerHTML =
+                    `<span class="spinner-border spinner-border-sm me-2"></span>
+                     Creating Account...`;
+            }
+
+
+            /* ==========================================
+               REGISTRATION DATA
+            ========================================== */
+
+            const registrationPayload = {
+
+                mill_name: millName,
+
+                owner_name: ownerName,
+
+                email: email,
+
+                phone: phone,
+
+                username: username,
+
+                password: password
+
+            };
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        AUTH_REGISTER_URL,
+                        {
+
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+
+                            body:
+                                JSON.stringify(
+                                    registrationPayload
+                                )
+                        }
+                    );
+
+
+                /* ======================================
+                   REGISTRATION SUCCESS
+                ====================================== */
+
+                if (response.ok) {
+
+                    const data =
+                        await response.json();
+
+
+                    /* ==================================
+                       SAVE MILL PROFILE
+
+                       IMPORTANT:
+                       This is USER'S mill information.
+
+                       It does NOT change the
+                       application name.
+                    ================================== */
+
+                    const millSettings = {
+
+                        millName: millName,
+
+                        ownerName: ownerName,
+
+                        ownerEmail: email,
+
+                        ownerPhone: phone
+
+                    };
+
+
+                    localStorage.setItem(
+                        "riceMillSettings",
+                        JSON.stringify(millSettings)
+                    );
+
+
+                    localStorage.setItem(
+                        "millSetupDone",
+                        "true"
+                    );
+
+
+                    /* ==================================
+                       SAVE LOGIN SESSION
+                    ================================== */
+
+                    sessionStorage.setItem(
+                        "riceMillLoggedIn",
+                        "true"
+                    );
+
+
+                    if (data.access_token) {
+
+                        sessionStorage.setItem(
+                            "riceMillToken",
+                            data.access_token
+                        );
+                    }
+
+
+                    sessionStorage.setItem(
+                        "riceMillUser",
+                        JSON.stringify(data)
+                    );
+
+                    if (data.user_id != null) {
+                        localStorage.setItem(
+                            `riceMillSettings:${data.user_id}`,
+                            JSON.stringify(millSettings)
+                        );
+                    }
+
+
+                    /* Success message */
+
+                    showAuthSuccess(
+                        "Registration successful! Redirecting to Dashboard..."
+                    );
+
+
+                    /* Dashboard */
+
+                    setTimeout(
+                        function () {
+
+                            window.location.href =
+                                "dashboard.html";
+
+                        },
+                        900
+                    );
+
+
+                    return;
+                }
+
+
+                /* ======================================
+                   REGISTRATION ERROR
+                ====================================== */
+
+                const errData =
+                    await response
+                        .json()
+                        .catch(() => ({}));
+
+
+                showAuthError(
+                    errData.detail ||
+                    "Registration failed. Please try again."
+                );
+
+            }
+
+
+            catch (networkError) {
+
+                console.error(
+                    "Registration backend error:",
+                    networkError
+                );
+
+
+                /*
+                   DO NOT create a fake/local account
+                   when FastAPI is offline.
+
+                   The account should be stored in
+                   SQLite through FastAPI.
+                */
+
+                showAuthError(
+                    "Cannot connect to the server. Please make sure FastAPI is running."
+                );
+            }
+
+
+            finally {
+
+                if (submitBtn) {
+
+                    submitBtn.disabled = false;
+
+                    submitBtn.textContent =
+                        "Create Account & Start";
+                }
+            }
+
+        }
+    );
+}

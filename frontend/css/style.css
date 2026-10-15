@@ -1,0 +1,1770 @@
+/* ========================================
+   SHARMILA RICE MILL
+   Common Website Styles
+======================================== */
+
+
+/* ---------- Global box-sizing / responsive base ---------- */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    height: 100%;
+    -webkit-text-size-adjust: 100%;
+}
+
+html,
+body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding-top: 56px;
+    font-family: Arial, sans-serif;
+    background-color: #f5f7fa;
+    color: #212529;
+}
+
+.dashboard-layout,
+.container,
+.container-fluid,
+main,
+.dashboard-main {
+    flex: 1 0 auto;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+.navbar {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1100;
+}
+
+.mobile-bottom-nav {
+    display: none;
+}
+
+.page-transition-enter {
+    animation: page-content-enter .32s ease-out both;
+}
+
+.page-transition-exit {
+    animation: page-content-exit .15s ease-in both;
+    pointer-events: none;
+}
+
+@keyframes page-content-enter {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes page-content-exit {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+.bill-income-summary-row > [class*="col-"] .card {
+    border: 0;
+    border-left: 4px solid transparent;
+    transition: transform .25s ease, box-shadow .25s ease;
+    animation: bill-kpi-enter .5s cubic-bezier(.2, .75, .3, 1) both;
+}
+
+.bill-income-summary-row > [class*="col-"]:nth-child(1) .card {
+    background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+    border-left-color: #16a34a;
+}
+
+.bill-income-summary-row > [class*="col-"]:nth-child(2) .card {
+    background: linear-gradient(135deg, #eff6ff, #dbeafe);
+    border-left-color: #2563eb;
+    animation-delay: 80ms;
+}
+
+.bill-income-summary-row > [class*="col-"]:nth-child(3) .card {
+    background: linear-gradient(135deg, #fffbeb, #fef3c7);
+    border-left-color: #d97706;
+    animation-delay: 160ms;
+}
+
+.bill-income-summary-row > [class*="col-"]:nth-child(4) .card {
+    background: linear-gradient(135deg, #f5f3ff, #ede9fe);
+    border-left-color: #7c3aed;
+    animation-delay: 240ms;
+}
+
+.bill-income-summary-row > [class*="col-"] .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, .12) !important;
+}
+
+@keyframes bill-kpi-enter {
+    from { opacity: 0; transform: translateY(14px) scale(.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bill-income-summary-row > [class*="col-"] .card {
+        animation: none;
+        transition: none;
+    }
+
+    .mobile-bottom-nav a {
+        animation: none !important;
+    }
+
+    .mobile-bottom-nav {
+        animation: none !important;
+    }
+
+    .page-transition-enter,
+    .page-transition-exit {
+        animation: none !important;
+    }
+}
+
+@media (max-width: 991.98px), (hover: none) and (pointer: coarse) {
+    body {
+        padding-bottom: calc(68px + env(safe-area-inset-bottom));
+    }
+
+    .navbar [data-bs-target="#dashboardSidebar"],
+    .nav-btn-d,
+    .dashboard-sidebar {
+        display: none !important;
+    }
+
+    .mobile-bottom-nav {
+        position: fixed;
+        right: 12px;
+        bottom: calc(8px + env(safe-area-inset-bottom));
+        left: 12px;
+        z-index: 1200;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 2px;
+        min-height: 62px;
+        padding: 6px 8px;
+        background: #dbeafe;
+        border: 1px solid #bfdbfe;
+        border-radius: 20px;
+        box-shadow: 0 6px 20px rgba(30, 64, 175, .18);
+        animation: mobile-nav-bar-enter .45s cubic-bezier(.2, .75, .3, 1) both;
+    }
+
+    .mobile-bottom-nav a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 0;
+        min-height: 48px;
+        border-radius: 14px;
+        color: #1e40af;
+        text-decoration: none;
+        -webkit-tap-highlight-color: transparent;
+        animation: mobile-nav-pop .38s cubic-bezier(.2, .75, .3, 1) both;
+        border: 1px solid #bfdbfe;
+        background: #bfdbfe;
+        box-shadow: none;
+    }
+
+    .mobile-nav-bill { grid-column: 1; animation-delay: 0ms !important; }
+    .mobile-nav-history { grid-column: 2; animation-delay: 60ms !important; }
+    .mobile-nav-rates { grid-column: 3; animation-delay: 120ms !important; }
+    .mobile-nav-stock { grid-column: 4; animation-delay: 180ms !important; }
+    .mobile-nav-customers { grid-column: 5; animation-delay: 240ms !important; }
+
+    .mobile-bottom-nav a span {
+        font-size: 23px;
+        line-height: 1;
+    }
+
+    .mobile-bottom-nav a.active {
+        background: #93c5fd;
+        color: #1e3a8a;
+        border-color: #60a5fa;
+        box-shadow: inset 0 -3px 0 #1d4ed8;
+        transform: scale(1.08);
+    }
+
+    @keyframes mobile-nav-pop {
+        from { opacity: 0; transform: translateY(10px) scale(.9); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes mobile-nav-bar-enter {
+        from { opacity: 0; transform: translateY(100%); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+}
+
+/* Light blue top navigation bar */
+.navbar {
+    background: #dbeafe !important;
+    box-shadow: 0 3px 14px rgba(30, 64, 175, .14);
+}
+
+.navbar .navbar-brand,
+.navbar .navbar-brand:hover,
+.navbar .navbar-brand:focus {
+    color: #1e3a8a !important;
+}
+
+.navbar .btn-outline-light {
+    color: #1e40af !important;
+    border-color: #93c5fd !important;
+    background: rgba(255, 255, 255, .35) !important;
+}
+
+.navbar .btn-outline-light:hover,
+.navbar .btn-outline-light:focus {
+    color: #1e3a8a !important;
+    border-color: #60a5fa !important;
+    background: #bfdbfe !important;
+}
+
+.navbar .nav-profile-btn {
+    border-color: #93c5fd !important;
+    background: rgba(255, 255, 255, .35) !important;
+}
+
+.navbar .nav-profile-btn:hover,
+.navbar .nav-profile-btn:focus {
+    border-color: #60a5fa !important;
+    background: #bfdbfe !important;
+}
+
+/* Match the navigation drawer/menu to the light blue navbar. */
+.dashboard-sidebar {
+    background: #dbeafe !important;
+}
+
+.dashboard-sidebar .offcanvas-header {
+    background: #bfdbfe;
+}
+
+.dashboard-sidebar .offcanvas-title,
+.dashboard-sidebar .menu-title {
+    color: #1e3a8a !important;
+}
+
+.dashboard-sidebar .menu-title {
+    border-bottom-color: #93c5fd;
+}
+
+.dashboard-sidebar .btn-close-white {
+    filter: none;
+}
+
+.dashboard-sidebar .menu-card {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+}
+
+.dashboard-sidebar .menu-card:hover,
+.dashboard-sidebar .menu-card.active {
+    background: #bfdbfe;
+}
+
+.dashboard-sidebar .menu-card strong {
+    color: #1e3a8a;
+}
+
+/* Keep the original dark blue navigation colors on laptop/desktop only. */
+@media (min-width: 992px) {
+    .navbar.navbar-dark {
+        background: linear-gradient(135deg, #0f172a 0%, #1e40af 100%) !important;
+        box-shadow: 0 3px 14px rgba(15, 23, 42, .28);
+    }
+
+    .navbar .navbar-brand,
+    .navbar .navbar-brand:hover,
+    .navbar .navbar-brand:focus {
+        color: #fff !important;
+    }
+
+    .navbar .btn-outline-light {
+        color: #f8f9fa !important;
+        border-color: rgba(248, 249, 250, .5) !important;
+        background: transparent !important;
+    }
+
+    .navbar .btn-outline-light:hover,
+    .navbar .btn-outline-light:focus {
+        color: #fff !important;
+        border-color: #fff !important;
+        background: rgba(255, 255, 255, .12) !important;
+    }
+
+    .navbar .nav-profile-btn {
+        border-color: rgba(255, 255, 255, .5) !important;
+        background: rgba(255, 255, 255, .12) !important;
+    }
+
+    .navbar .nav-profile-btn:hover,
+    .navbar .nav-profile-btn:focus {
+        border-color: #fff !important;
+        background: rgba(255, 255, 255, .28) !important;
+    }
+
+    .dashboard-sidebar {
+        position: fixed !important;
+        top: 60px !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        width: var(--sidebar-width) !important;
+        height: auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+        background: linear-gradient(180deg, #0f172a, #1d4ed8) !important;
+    }
+
+    .dashboard-sidebar .offcanvas-body {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .dashboard-sidebar .menu-title {
+        position: static;
+        flex: 0 0 auto;
+        color: #fff !important;
+        border-bottom-color: rgba(255, 255, 255, .15);
+    }
+
+    .dashboard-sidebar .menu-list {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 2px 4px 16px;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .dashboard-sidebar .menu-list::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+
+    .dashboard-sidebar .menu-card {
+        background: #fff;
+        border-color: transparent;
+    }
+
+    .dashboard-sidebar .menu-card:hover {
+        background: #fff;
+    }
+
+    .dashboard-sidebar .menu-card.active {
+        background: #eff6ff;
+    }
+
+    .dashboard-sidebar .menu-card strong {
+        color: #212529;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .bill-income-summary-row {
+        --bs-gutter-x: .5rem;
+        --bs-gutter-y: .5rem;
+    }
+
+    .bill-income-summary-row > [class*="col-"] {
+        padding-left: calc(var(--bs-gutter-x) * .5);
+        padding-right: calc(var(--bs-gutter-x) * .5);
+    }
+
+    .bill-income-summary-row .card-body {
+        padding: 8px 5px !important;
+    }
+
+    .bill-income-summary-row h6 {
+        min-height: 2.2em;
+        margin-bottom: 5px;
+        font-size: .56rem;
+        line-height: 1.1;
+    }
+
+    .bill-income-summary-row h3 {
+        margin-bottom: 2px;
+        font-size: .74rem;
+        line-height: 1.15;
+        overflow-wrap: anywhere;
+    }
+
+    .bill-income-summary-row small {
+        font-size: .5rem;
+        line-height: 1.1;
+    }
+}
+
+
+/* ---------- Navbar ---------- */
+
+.navbar-brand {
+    letter-spacing: 1px;
+}
+
+
+/* ---------- Logo ---------- */
+
+.logo-img {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+}
+
+
+/* ---------- Cards ---------- */
+
+.card {
+    border: none;
+    border-radius: 12px;
+}
+
+
+/* ---------- Dashboard Cards ---------- */
+
+.dashboard-card {
+    transition: 0.3s;
+    cursor: pointer;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-5px);
+}
+
+
+/* ---------- Buttons ---------- */
+
+.btn {
+    border-radius: 8px;
+}
+
+
+/* ---------- Form Inputs ---------- */
+
+.form-control,
+.form-select {
+    border-radius: 8px;
+    min-height: 42px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    box-shadow: none;
+    border-color: #212529;
+}
+
+
+/* ---------- Tables ---------- */
+
+.table {
+    vertical-align: middle;
+}
+
+
+/* ---------- Page Heading ---------- */
+
+.page-title {
+    font-weight: 700;
+}
+
+
+/* ---------- Login Page ---------- */
+
+.login-page {
+    min-height: 100vh;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: linear-gradient(
+        135deg,
+        #020b0f,
+        #12343b
+    );
+}
+
+
+.login-box {
+    width: 400px;
+
+    padding: 35px;
+
+    border-radius: 20px;
+
+    background: rgba(255, 255, 255, 0.08);
+
+    backdrop-filter: blur(10px);
+
+    box-shadow:
+        0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+
+/* ---------- Login Logo ---------- */
+
+.login-logo {
+    width: 130px;
+    height: 130px;
+
+    object-fit: contain;
+
+    margin-bottom: 15px;
+}
+
+
+/* ---------- Login Button ---------- */
+
+.login-btn {
+    width: 100%;
+    font-weight: bold;
+}
+
+
+/* ---------- Bill Total ---------- */
+
+.bill-total {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+
+/* ---------- Footer ---------- */
+
+.footer {
+    margin-top: 40px;
+    padding: 20px;
+
+    text-align: center;
+
+    background-color: #0f161d;
+    color: white;
+}
+
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 768px) {
+
+    .login-box {
+        width: 90%;
+        padding: 25px;
+    }
+
+    .logo-img {
+        width: 90px;
+        height: 90px;
+    }
+
+    .table {
+        font-size: 14px;
+    }
+
+}
+
+
+/* =====================================================
+   CSS VARIABLES - WHITE & ROYAL BLUE THEME
+===================================================== */
+
+:root {
+    --primary: #1d4ed8;
+    --primary-dark: #0f172a;
+    --primary-light: #2563eb;
+
+    --page-bg: #f0f7ff;
+
+    --sidebar-width: 270px;
+    --navbar-height: 56px;
+}
+
+
+/* =====================================================
+   BODY & HTML (Solid consistent background)
+===================================================== */
+
+html,
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: var(--page-bg) !important;
+    color: #0f172a;
+}
+
+
+/* =====================================================
+   NAVBAR (Light blue, perfectly fixed)
+===================================================== */
+
+.navbar {
+    min-height: var(--navbar-height);
+
+    background: #dbeafe !important;
+
+    box-shadow: 0 3px 14px rgba(30, 64, 175, .14);
+
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1100;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+
+/* =====================================================
+   SIDEBAR (used as a Bootstrap offcanvas-lg panel)
+
+   Below the "lg" breakpoint (991.98px and down — phones
+   and portrait tablets) Bootstrap's own offcanvas-lg
+   classes handle showing/hiding this as a slide-in drawer,
+   triggered by the navbar's ☰ button.
+
+   At "lg" and above (laptops, desktop monitors) it becomes
+   a normal fixed sidebar that is always visible.
+===================================================== */
+
+.dashboard-sidebar {
+
+    background: linear-gradient(
+        180deg,
+        var(--primary-dark),
+        var(--primary)
+    );
+
+    width: min(var(--sidebar-width), 85vw);
+}
+
+
+/* Persistent fixed sidebar on laptop / desktop / large monitors */
+
+@media (min-width: 992px) {
+
+    .dashboard-sidebar {
+
+        position: fixed;
+
+        left: 0;
+        top: var(--navbar-height);
+
+        width: var(--sidebar-width);
+
+        height: calc(
+            100vh - var(--navbar-height)
+        );
+
+        padding: 20px 15px;
+
+        overflow-y: auto;
+
+        z-index: 1000;
+
+        box-shadow:
+            4px 0 15px rgba(0, 0, 0, 0.12);
+    }
+}
+
+
+/* Drawer styling on phones / tablets (below "lg") */
+
+@media (max-width: 991.98px) {
+
+    .dashboard-sidebar {
+
+        padding: 0;
+    }
+
+    .dashboard-sidebar .offcanvas-body {
+
+        padding: 20px 15px;
+
+        overflow-y: auto;
+    }
+}
+
+
+/* =====================================================
+   MENU TITLE
+===================================================== */
+
+.menu-title {
+
+    color: white;
+
+    text-align: center;
+
+    margin-bottom: 20px;
+
+    padding-bottom: 15px;
+
+    border-bottom:
+        1px solid rgba(255, 255, 255, 0.15);
+}
+
+
+/* =====================================================
+   MENU LIST
+===================================================== */
+
+.menu-list {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 13px;
+}
+
+
+/* =====================================================
+   MENU CARD
+===================================================== */
+
+.menu-card {
+
+    position: relative;
+
+    min-height: 140px;
+
+    width: 100%;
+
+    background: white;
+
+    color: #212529;
+
+    border-radius: 14px;
+
+    padding: 17px;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 15px;
+
+    text-decoration: none;
+
+    overflow: hidden;
+
+    box-shadow:
+        0 5px 15px rgba(0, 0, 0, 0.14);
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        background-color 0.25s ease;
+}
+
+
+/* LEFT ANIMATION LINE */
+
+.menu-card::before {
+
+    content: "";
+
+    position: absolute;
+
+    left: 0;
+    top: 0;
+
+    width: 4px;
+    height: 100%;
+
+    background: var(--primary-light);
+
+    transform: scaleY(0);
+
+    transform-origin: bottom;
+
+    transition:
+        transform 0.25s ease;
+}
+
+
+/* HOVER */
+
+.menu-card:hover {
+
+    color: #212529;
+
+    transform: translateX(7px);
+
+    box-shadow:
+        0 9px 22px rgba(0, 0, 0, 0.20);
+}
+
+
+.menu-card:hover::before {
+
+    transform: scaleY(1);
+}
+
+
+/* =====================================================
+   MENU ICON
+===================================================== */
+
+.menu-icon {
+
+    width: 48px;
+    height: 48px;
+
+    flex-shrink: 0;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    font-size: 27px;
+
+    border-radius: 12px;
+
+    background:
+        rgba(18, 52, 59, 0.09);
+
+    transition:
+        transform 0.25s ease,
+        background-color 0.25s ease;
+}
+
+
+.menu-card:hover .menu-icon {
+
+    transform:
+        scale(1.10) rotate(-3deg);
+
+    background:
+        rgba(18, 52, 59, 0.15);
+}
+
+
+.menu-card strong {
+
+    display: block;
+
+    font-size: 17px;
+
+    font-weight: 700;
+}
+
+
+.menu-card small {
+
+    display: block;
+
+    color: #6c757d;
+
+    margin-top: 4px;
+
+    font-size: 13px;
+}
+
+
+/* =====================================================
+   PAGE CONTENT
+===================================================== */
+
+.dashboard-main {
+
+    margin-left: 0;
+
+    /* Let the body flex layout anchor the footer without pushing it below the viewport. */
+    min-height: 0;
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+
+    padding: 25px;
+
+    animation:
+        pageEnter 0.45s ease;
+}
+
+@media (min-width: 992px) {
+
+    .dashboard-main {
+
+        margin-left: var(--sidebar-width);
+    }
+}
+
+
+/* =====================================================
+   PAGE ANIMATION
+===================================================== */
+
+@keyframes pageEnter {
+
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+
+/* =====================================================
+   MESSAGE CARD
+===================================================== */
+
+.dashboard-message-card {
+
+    border: none;
+
+    border-radius: 16px;
+
+    background: white;
+
+    box-shadow:
+        0 5px 18px rgba(0, 0, 0, 0.08);
+
+    margin-bottom: 25px;
+}
+
+
+.dashboard-message-card h3 {
+
+    font-weight: 700;
+
+    color: var(--primary);
+}
+
+
+.dashboard-message-card p {
+
+    color: #6c757d;
+
+    margin-bottom: 4px;
+}
+
+
+/* =====================================================
+   SUMMARY CARDS
+===================================================== */
+
+.summary-card {
+
+    border: none;
+
+    border-radius: 14px;
+
+    height: 100%;
+
+    box-shadow:
+        0 5px 15px rgba(0, 0, 0, 0.08);
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+
+.summary-card:hover {
+
+    transform: translateY(-5px);
+
+    box-shadow:
+        0 10px 25px rgba(0, 0, 0, 0.12);
+}
+
+
+.summary-card h6 {
+
+    color: #6c757d;
+
+    margin-bottom: 10px;
+}
+
+
+.summary-card h2 {
+
+    font-weight: 700;
+
+    color: var(--primary);
+}
+
+
+/* =====================================================
+   FOOTER
+===================================================== */
+
+/* =====================================================
+   FOOTER (Always anchored to the bottom)
+===================================================== */
+
+.dashboard-footer,
+footer,
+.footer {
+    margin-top: auto;
+    width: 100%;
+    text-align: center;
+    color: #6c757d;
+    padding: 18px 12px;
+    font-size: 13px;
+    background: transparent;
+}
+
+
+/* =====================================================
+   MOBILE & TOUCH-FRIENDLY OPTIMIZATIONS (Smartphones / Tablets)
+===================================================== */
+
+@media (max-width: 770px) {
+    html {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    body {
+        margin: 0 !important;
+        padding-top: 60px !important;
+    }
+
+    /* Navbar: perfectly fixed at the very top with zero margin/space and solid height */
+    .navbar {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        min-height: 60px !important;
+        height: 60px !important;
+        padding: 0 10px !important;
+        display: flex !important;
+        align-items: center !important;
+        z-index: 1100 !important;
+    }
+
+    .navbar .container-fluid {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        height: 100% !important;
+        padding-left: 4px !important;
+        padding-right: 4px !important;
+        margin: 0 !important;
+    }
+
+    .navbar-brand {
+        font-size: 0.95rem !important;
+        letter-spacing: 0.5px;
+        margin-right: 6px !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+    }
+
+    .nav-brand-logo {
+        width: 32px !important;
+        height: 32px !important;
+    }
+
+    .mill-name-brand {
+        font-size: 0.88rem !important;
+        font-weight: 700 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        max-width: 175px !important;
+    }
+
+    /* Fixed profile button & icon dimensions to prevent squishing or shearing */
+    .nav-btn-d {
+        flex-shrink: 0 !important;
+    }
+
+    .nav-profile-btn {
+        width: 32px !important;
+        height: 32px !important;
+        min-width: 32px !important;
+        min-height: 32px !important;
+        flex-shrink: 0 !important;
+        padding: 0 !important;
+    }
+
+    .nav-profile-btn .nav-profile-img {
+        width: 24px !important;
+        height: 24px !important;
+    }
+
+    .nav-profile-img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        border-radius: 50% !important;
+        flex-shrink: 0 !important;
+    }
+
+    .dashboard-sidebar {
+        top: 60px !important;
+        height: calc(100vh - 60px) !important;
+    }
+
+    /* Container & Main Layout */
+    .dashboard-main,
+    .container,
+    .container-fluid {
+        padding-left: 12px;
+        padding-right: 12px;
+        padding-top: 12px;
+        padding-bottom: 24px;
+    }
+
+    /* Headings */
+    .page-title,
+    h2, h3 {
+        font-size: 1.3rem;
+    }
+
+    h4, h5 {
+        font-size: 1.08rem;
+    }
+
+    /* Form Controls: touch-friendly 44px min height & 16px font to prevent auto-zoom */
+    .form-control,
+    .form-select,
+    .btn {
+        min-height: 44px;
+        font-size: 15px;
+        border-radius: 10px;
+    }
+
+    .form-label {
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+
+    /* Cards */
+    .card {
+        border-radius: 14px;
+        margin-bottom: 14px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05) !important;
+    }
+
+    .card-body {
+        padding: 14px;
+    }
+
+    /* New Bill: item rows stacked cleanly on mobile */
+    .bill-item {
+        border-radius: 12px !important;
+        padding: 12px !important;
+        margin-bottom: 12px !important;
+        background: #fdfdfd;
+        border: 1px solid #e2e8f0 !important;
+    }
+
+    .bill-item .row > div {
+        margin-bottom: 6px;
+    }
+
+    .bill-item .btn-danger {
+        width: 100%;
+        margin-top: 6px;
+        padding: 8px;
+    }
+
+    /* Generate Bill CTA button */
+    #saveBillBtn {
+        width: 100%;
+        font-size: 1.15rem;
+        padding: 14px;
+        border-radius: 10px;
+        font-weight: 600;
+        box-shadow: 0 4px 15px rgba(25, 135, 84, 0.35);
+    }
+
+    /* Tables: smooth touch scrolling */
+    .table-responsive {
+        border-radius: 10px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .table {
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .table th,
+    .table td {
+        padding: 10px 8px;
+    }
+
+    /* Summary cards & Menu cards */
+    .summary-card {
+        padding: 14px 12px;
+        border-radius: 12px;
+        margin-bottom: 12px;
+    }
+
+    .summary-card h2 {
+        font-size: 1.35rem;
+    }
+
+    .summary-card h6 {
+        font-size: 12px;
+    }
+
+    .menu-card {
+        padding: 12px 14px;
+        border-radius: 12px;
+        min-height: 60px;
+    }
+
+    .menu-icon {
+        font-size: 24px;
+        margin-right: 12px;
+    }
+
+    /* Floating Top Button on Mobile */
+    #topBtn {
+        right: 16px;
+        bottom: 16px;
+        width: 44px;
+        height: 44px;
+        font-size: 18px;
+    }
+}
+
+
+/* =====================================================
+   LARGE / WIDE MONITORS
+===================================================== */
+
+@media (min-width: 1600px) {
+
+    :root {
+
+        --sidebar-width: 300px;
+    }
+
+    .dashboard-main {
+
+        padding: 35px 45px;
+    }
+}
+
+/* =========================================================
+   STOCK ALERT POPUP
+   ========================================================= */
+
+#stockPopup {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+}
+
+.stock-popup-overlay {
+    position: absolute;
+    inset: 0;
+
+    background: rgba(0, 0, 0, 0.55);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+}
+
+.stock-popup-box {
+    position: relative;
+
+    width: 100%;
+    max-width: 450px;
+
+    background: #ffffff;
+
+    border-radius: 18px;
+
+    padding: 30px;
+
+    text-align: center;
+
+    box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.25);
+
+    transform: scale(0.85);
+    opacity: 0;
+
+    transition:
+        transform 0.25s ease,
+        opacity 0.25s ease;
+}
+
+#stockPopup.show .stock-popup-box {
+    transform: scale(1);
+    opacity: 1;
+}
+
+
+/* Close button */
+
+.stock-popup-close {
+    position: absolute;
+
+    top: 12px;
+    right: 15px;
+
+    width: 35px;
+    height: 35px;
+
+    border: none;
+
+    background: transparent;
+
+    font-size: 28px;
+
+    line-height: 1;
+
+    color: #6c757d;
+
+    cursor: pointer;
+}
+
+.stock-popup-close:hover {
+    color: #000000;
+}
+
+
+/* Icon */
+
+.stock-popup-icon {
+    font-size: 55px;
+
+    margin-bottom: 10px;
+
+    animation: stockAlertBounce 1.2s ease-in-out infinite;
+}
+
+
+/* Title */
+
+.stock-popup-box h4 {
+    margin-bottom: 18px;
+
+    font-weight: 700;
+
+    color: #12343b;
+}
+
+
+/* Message */
+
+.stock-popup-message {
+    text-align: left;
+
+    margin-bottom: 20px;
+}
+
+
+/* Individual stock */
+
+.stock-alert-item {
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: 15px;
+
+    padding: 12px 15px;
+
+    margin-bottom: 8px;
+
+    border-radius: 10px;
+
+    font-size: 14px;
+}
+
+.stock-alert-item strong {
+    font-weight: 700;
+}
+
+.stock-alert-item span {
+    font-weight: 600;
+}
+
+
+/* Low stock */
+
+.stock-alert-item.low {
+    background: #fff3cd;
+
+    color: #664d03;
+
+    border-left: 4px solid #ffc107;
+}
+
+
+/* Out of stock */
+
+.stock-alert-item.out {
+    background: #f8d7da;
+
+    color: #842029;
+
+    border-left: 4px solid #dc3545;
+}
+
+
+/* OK button */
+
+.stock-popup-button {
+    min-width: 120px;
+
+    padding: 10px 25px;
+}
+
+
+/* Animation */
+
+@keyframes stockAlertBounce {
+
+    0% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-6px);
+    }
+
+    100% {
+        transform: translateY(0);
+    }
+}
+
+
+/* Mobile */
+
+@media (max-width: 576px) {
+
+    .stock-popup-box {
+        padding: 25px 18px;
+    }
+
+    .stock-alert-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+}
+     #topBtn {
+            position: fixed;
+
+            right: 25px;
+            bottom: 25px;
+
+            width: 50px;
+            height: 50px;
+
+            border: none;
+            border-radius: 50%;
+
+            background: #222;
+            color: white;
+
+            font-size: 20px;
+
+            cursor: pointer;
+
+            display: none;
+
+            z-index: 1000;
+        }
+
+        #topBtn:hover {
+            background: #444;
+        }
+
+
+/* =====================================================
+   UNIFIED NAVBAR COMPONENTS (D Button & Profile Menu)
+===================================================== */
+
+.nav-btn-d {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #ffffff !important;
+    font-weight: 700;
+    border-radius: 9px;
+    padding: 5px 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.2s ease;
+}
+
+.nav-btn-d:hover {
+    background: #198754;
+    border-color: #198754;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(25, 135, 84, 0.35);
+}
+
+.nav-btn-d .d-letter {
+    background: #ffffff;
+    color: #12343b;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 5px;
+    line-height: 1.2;
+}
+
+.nav-profile-btn {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    border-radius: 50% !important;
+    padding: 0 !important;
+    border: 2px solid rgba(255, 255, 255, 0.5) !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    flex-shrink: 0 !important;
+}
+
+.nav-profile-btn:hover,
+.nav-profile-btn:focus {
+    border-color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.28) !important;
+    transform: scale(1.05);
+}
+
+.nav-profile-img {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+    display: block !important;
+    flex-shrink: 0 !important;
+}
+
+.nav-profile-btn .nav-profile-img {
+    width: 24px !important;
+    height: 24px !important;
+}
+
+.nav-profile-menu .nav-profile-img {
+    width: 28px !important;
+    height: 28px !important;
+    max-width: 28px !important;
+    max-height: 28px !important;
+    object-fit: cover !important;
+}
+
+.nav-profile-menu {
+    border-radius: 16px !important;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.22) !important;
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+    min-width: 280px;
+    animation: menuFadeIn 0.2s ease-out;
+}
+
+@keyframes menuFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.nav-profile-menu .dropdown-item {
+    font-size: 13.5px;
+    font-weight: 500;
+    padding: 8px 12px;
+    transition: background 0.15s ease;
+}
+
+.nav-profile-menu .dropdown-item:hover {
+    background: #f1f5f9;
+}
+
+/* Custom Tooltip Styling */
+.tooltip-inner {
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+/* Keep mobile navigation behind Bootstrap modal backdrops and dialogs. */
+@media (max-width: 991.98px), (hover: none) and (pointer: coarse) {
+    .navbar {
+        z-index: 1040 !important;
+    }
+
+    .mobile-bottom-nav {
+        z-index: 1030 !important;
+    }
+
+    .modal-dialog {
+        margin: .5rem;
+    }
+
+    .modal-dialog-centered {
+        min-height: calc(100% - 1rem);
+    }
+
+    .modal-content {
+        max-height: calc(100vh - 1rem);
+        max-height: calc(100dvh - 1rem);
+    }
+
+    .modal-body {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+    }
+}
+
+/* Desktop reset: dark blue top navbar and sidebar. */
+@media (min-width: 992px) {
+    .navbar.navbar-dark {
+        background: linear-gradient(135deg, #0f172a 0%, #1e40af 100%) !important;
+        box-shadow: 0 3px 14px rgba(15, 23, 42, .28);
+    }
+
+    .navbar.navbar-dark .navbar-brand,
+    .navbar.navbar-dark .navbar-brand:hover,
+    .navbar.navbar-dark .navbar-brand:focus {
+        color: #fff !important;
+    }
+
+    .navbar.navbar-dark .btn-outline-light {
+        color: #f8f9fa !important;
+        border-color: rgba(248, 249, 250, .5) !important;
+        background: transparent !important;
+    }
+
+    .navbar.navbar-dark .nav-profile-btn {
+        border-color: rgba(255, 255, 255, .5) !important;
+        background: rgba(255, 255, 255, .12) !important;
+    }
+
+    .navbar.navbar-dark .nav-profile-btn:hover,
+    .navbar.navbar-dark .nav-profile-btn:focus {
+        border-color: #fff !important;
+        background: rgba(255, 255, 255, .28) !important;
+    }
+
+    .dashboard-sidebar {
+        position: fixed !important;
+        top: 60px !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        width: var(--sidebar-width) !important;
+        height: auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+        background: linear-gradient(180deg, #0f172a, #1d4ed8) !important;
+    }
+
+    .dashboard-sidebar .offcanvas-body {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .dashboard-sidebar .menu-title {
+        position: static;
+        flex: 0 0 auto;
+        color: #fff !important;
+        border-bottom-color: rgba(255, 255, 255, .15);
+    }
+
+    .dashboard-sidebar .menu-list {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 2px 4px 16px;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .dashboard-sidebar .menu-list::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+
+    .dashboard-sidebar .menu-card {
+        background: #fff;
+        border-color: transparent;
+        box-shadow: 0 2px 7px rgba(15, 23, 42, .1);
+    }
+
+    .dashboard-sidebar .menu-card:hover {
+        transform: translateX(3px);
+        box-shadow: 0 0 0 1px rgba(191, 219, 254, .55),
+            0 3px 8px rgba(191, 219, 254, .18);
+    }
+
+    .dashboard-sidebar .menu-card.active {
+        background: #eff6ff;
+    }
+
+    .dashboard-sidebar .menu-card strong {
+        color: #212529;
+    }
+}

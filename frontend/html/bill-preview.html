@@ -1,0 +1,742 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" type="image/png" href="../image/favicon_circle.png?v=20261015">
+
+    <title>Bill Preview</title>
+
+    <link
+        rel="stylesheet"
+        href="../css/style.css?v=20261015-footer-bottom">
+
+    <style>
+
+        /* ==============================
+           BODY
+        ============================== */
+
+        body {
+
+            margin: 0;
+
+            padding: 20px;
+
+            background: #eeeeee;
+
+            font-family: Arial, sans-serif;
+
+        }
+
+
+        /* ==============================
+           RECEIPT
+        ============================== */
+
+        .receipt {
+
+            width: 58mm;
+
+            max-width: 58mm;
+
+            margin: auto;
+
+            padding: 4mm;
+
+            box-sizing: border-box;
+
+            background: white;
+
+            color: black;
+
+            font-family: Arial, sans-serif;
+
+            position: relative;
+
+            overflow: hidden;
+
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.2);
+
+            border-radius: 8px;
+
+        }
+
+        /* WATERMARK LOGO WITH SOFT SHADOW */
+        .receipt-watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 42mm;
+            height: 42mm;
+            border-radius: 50%;
+            opacity: 0.11;
+            pointer-events: none;
+            z-index: 1;
+            filter: drop-shadow(0px 8px 18px rgba(0, 0, 0, 0.45));
+            user-select: none;
+        }
+
+        .receipt-header-logo {
+            display: block;
+            margin: 0 auto 6px auto;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            object-fit: contain;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+        }
+
+        .receipt > *:not(.receipt-watermark) {
+            position: relative;
+            z-index: 2;
+        }
+
+
+        /* ==============================
+           SHOP HEADER
+        ============================== */
+
+        .shop-name {
+
+            text-align: center;
+
+            font-size: 15px;
+
+            font-weight: bold;
+
+        }
+
+
+        .shop-tamil {
+
+            text-align: center;
+
+            font-size: 11px;
+
+            margin-top: 3px;
+
+        }
+
+
+        .shop-subtitle {
+
+            text-align: center;
+
+            font-size: 10px;
+
+            margin-top: 3px;
+
+        }
+
+
+        /* ==============================
+           DIVIDER
+        ============================== */
+
+        .divider {
+
+            border-top: 1px dashed #000;
+
+            margin: 8px 0;
+
+        }
+
+
+        /* ==============================
+           BILL TITLE
+        ============================== */
+
+        .bill-title {
+
+            text-align: center;
+
+            font-size: 14px;
+
+            font-weight: bold;
+
+        }
+
+
+        /* ==============================
+           BILL INFO
+        ============================== */
+
+        .bill-info {
+
+            font-size: 10px;
+
+            line-height: 1.6;
+
+        }
+
+
+        .bill-info-row {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            gap: 8px;
+            flex-wrap: wrap;
+
+        }
+
+
+        .bill-info-label {
+
+            font-weight: bold;
+
+        }
+
+
+      .customer-info {
+    width: 100%;
+    font-size: 11px;
+}
+
+.customer-detail {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 2px 0;
+}
+
+.customer-detail strong {
+    font-weight: bold;
+    flex: 0 0 auto;
+}
+
+.customer-detail span {
+    min-width: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.divider {
+    border-bottom: 1px dashed #000;
+    margin-top: 8px;
+}
+        /* ==============================
+           ITEMS
+        ============================== */
+
+        .item {
+
+            font-size: 10px;
+
+            margin-bottom: 8px;
+
+        }
+
+
+        .item-name {
+
+            font-size: 11px;
+
+            font-weight: bold;
+
+            margin-bottom: 4px;
+
+            word-break: break-word;
+
+        }
+
+
+        .item-details {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            gap: 3px;
+
+            line-height: 1.5;
+
+        }
+
+
+        .item-amount {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            font-size: 11px;
+
+            font-weight: bold;
+
+            margin-top: 4px;
+
+        }
+
+
+        /* ==============================
+           TOTAL
+        ============================== */
+
+        .total-section {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            font-size: 12px;
+
+            font-weight: bold;
+
+            margin-top: 5px;
+
+        }
+
+
+        /* ==============================
+           PAYMENT
+        ============================== */
+
+        .payment-row {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            width: 100%;
+
+            font-size: 10px;
+
+            font-weight: bold;
+
+            margin-top: 6px;
+
+        }
+
+
+        .pending-row {
+
+            font-size: 11px;
+
+        }
+
+
+        /* ==============================
+           FOOTER
+        ============================== */
+
+        .thank-you {
+
+            text-align: center;
+
+            font-size: 11px;
+
+            font-weight: bold;
+
+            margin-top: 12px;
+
+        }
+
+
+        .footer-tamil {
+
+            text-align: center;
+
+            font-size: 10px;
+
+            margin-top: 3px;
+
+        }
+
+
+        .footer-small {
+
+            text-align: center;
+
+            font-size: 10px;
+
+            margin-top: 3px;
+
+        }
+
+
+        /* ==============================
+           PRINT BUTTONS
+        ============================== */
+
+        .print-buttons {
+
+            width: 58mm;
+
+            max-width: 58mm;
+
+            margin: 15px auto;
+
+            display: flex;
+
+            gap: 8px;
+
+        }
+
+
+        .print-buttons button {
+
+            flex: 1;
+
+            padding: 10px;
+
+            border: none;
+
+            border-radius: 5px;
+
+            cursor: pointer;
+
+            font-weight: bold;
+
+        }
+
+
+        .print-btn {
+
+            background: #198754;
+
+            color: white;
+
+        }
+
+
+        .back-btn {
+
+            background: #212529;
+
+            color: white;
+
+        }
+
+
+        /* ==============================
+           PRINT
+        ============================== */
+
+        @media print {
+
+            @page {
+
+                size: 58mm auto;
+
+                margin: 0;
+
+            }
+
+
+            html,
+            body {
+
+                width: 58mm;
+
+                margin: 0;
+
+                padding: 0;
+
+                background: white;
+
+            }
+
+
+            .print-buttons {
+
+                display: none !important;
+
+            }
+
+
+            .receipt {
+
+                width: 58mm;
+
+                max-width: 58mm;
+
+                margin: 0;
+
+                padding: 3mm;
+
+                box-shadow: none;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- ==============================
+         RECEIPT
+    ============================== -->
+
+    <div class="receipt">
+
+        <!-- WATERMARK LOGO BACKGROUND -->
+        <img src="../image/saravanan_logo_circle.png" alt="Watermark" class="receipt-watermark">
+
+        <!-- HEADER -->
+        
+
+        <div class="shop-name" id="shopName">
+
+            SHARMILA RICE MILL
+
+        </div>
+
+
+        <div class="shop-tamil" id="shopTamilName" hidden></div>
+
+
+        
+
+
+        <div class="divider"></div>
+
+
+        <!-- BILL INFORMATION -->
+
+        <div class="bill-info">
+
+
+            <div class="bill-info-row">
+
+                <span class="bill-info-label">
+
+                    Bill No
+
+                </span>
+
+                <span id="billNumber">
+
+                    -
+
+                </span>
+
+            </div>
+
+
+            <div class="bill-info-row">
+
+                <span class="bill-info-label">
+
+                    Date
+
+                </span>
+
+                <span id="billDate">
+
+                    -
+
+                </span>
+
+            </div>
+
+
+        </div>
+
+
+        <div class="divider"></div>
+
+
+        <!-- CUSTOMER -->
+
+
+       <!-- CUSTOMER -->
+
+
+
+<div class="customer-info">
+    <div class="customer-detail"><strong>Name</strong><span id="customerName">-</span></div>
+    <div class="customer-detail"><strong>Phone</strong><span id="customerPhone">-</span></div>
+</div>
+
+<div class="divider"></div>
+
+
+        <!-- BILL ITEMS -->
+
+        <div id="billItems">
+
+            <!-- JavaScript adds items -->
+
+        </div>
+
+
+        <div class="divider"></div>
+
+
+        <!-- TOTAL -->
+
+        <div class="total-section">
+
+            <span>
+
+                TOTAL
+
+            </span>
+
+            <span id="billTotal">
+
+                ₹0.00
+
+            </span>
+
+        </div>
+        <div class="divider"></div>
+
+
+        <!-- PAYMENT SUMMARY -->
+
+        <div class="payment-row">
+
+            <span>
+
+                PAID
+
+            </span>
+
+            <span id="billPaid">
+
+                ₹0.00
+
+            </span>
+
+        </div>
+
+
+       
+
+        <!-- PENDING -->
+
+        <div class="payment-row pending-row">
+
+            <span>
+
+                PENDING
+
+            </span>
+
+            <span id="billPending">
+
+                ₹0.00
+
+            </span>
+
+        </div>
+         <!-- PAYMENT METHOD -->
+
+        <div class="payment-row">
+
+            <span>
+
+                PAYMENT
+
+            </span>
+
+            <span id="billPaymentMethod">
+
+                Cash
+
+            </span>
+
+        </div>
+
+
+        <!-- TRANSACTION ID -->
+
+        <div
+            class="payment-row"
+            id="transactionRow"
+            style="display:none;">
+
+            <span>
+
+                TXN ID
+
+            </span>
+
+            <span id="billTransactionId">
+
+                -
+
+            </span>
+
+        </div>
+
+
+
+        <div class="divider"></div>
+
+
+        <!-- FOOTER -->
+
+        <div class="footer-tamil">
+
+            நன்றி
+            மீண்டும் வருக
+
+        </div>
+
+
+    </div>
+
+
+    <!-- ==============================
+         BUTTONS
+    ============================== -->
+
+    <div class="print-buttons">
+
+
+        <button
+            class="print-btn"
+            onclick="printBill()">
+
+            🖨️ Print Bill
+
+        </button>
+
+
+        <button
+            class="back-btn"
+            onclick="goBack()">
+
+            ← Back
+
+        </button>
+
+
+    </div>
+
+
+   
+
+
+    
+     <!-- ==============================
+         JS
+    ============================== -->
+
+    <script src="../js/bill-preview.js?v=20261015-account-tamil"></script>
+
+
+</body>
+
+</html>
+

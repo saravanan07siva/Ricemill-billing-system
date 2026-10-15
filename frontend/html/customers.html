@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="icon" type="image/png" href="../image/favicon_circle.png?v=20261015">
+
+    <title>Customer Pending Balances</title>
+
+    <!-- Bootstrap 5.3 -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- Common CSS -->
+    <link
+        rel="stylesheet"
+        href="../css/style.css?v=20261015-footer-bottom"
+    >
+
+    <style>
+        .kpi-card-custom {
+            border: none;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            animation: customer-kpi-enter 0.55s cubic-bezier(.2, .75, .3, 1) both;
+        }
+        .kpi-card-custom:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+        }
+        .customer-kpi-row > :nth-child(2) .kpi-card-custom { animation-delay: 90ms; }
+        .customer-kpi-row > :nth-child(3) .kpi-card-custom { animation-delay: 180ms; }
+        @keyframes customer-kpi-enter {
+            from { opacity: 0; transform: translateY(14px) scale(.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .kpi-card-custom { animation: none; transition: none; }
+        }
+        .kpi-pending-danger {
+            background: linear-gradient(135deg, #fff1f2, #ffe4e6);
+            border-left: 5px solid #e11d48;
+        }
+        .kpi-customers-primary {
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+            border-left: 5px solid #1d4ed8;
+        }
+        .kpi-count-warning {
+            background: linear-gradient(135deg, #fffbeb, #fef3c7);
+            border-left: 5px solid #d97706;
+        }
+        .filter-tab-btn {
+            border-radius: 24px;
+            padding: 8px 18px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+        }
+        .filter-tab-btn:hover {
+            background: #f1f5f9;
+        }
+        .filter-tab-btn.active {
+            background: #1d4ed8;
+            color: #ffffff;
+            border-color: #1d4ed8;
+            box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+        }
+        .filter-tab-btn.active.pending-tab {
+            background: #dc2626;
+            border-color: #dc2626;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+        }
+        .pending-badge {
+            background-color: #fee2e2;
+            color: #b91c1c;
+            font-weight: 700;
+            font-size: 13.5px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            border: 1px solid #fca5a5;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .zero-pending-badge {
+            background-color: #ecfdf5;
+            color: #047857;
+            font-weight: 600;
+            font-size: 12.5px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            border: 1px solid #a7f3d0;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .customer-table th,
+        .customer-table td {
+            padding-left: 12px !important;
+            padding-right: 12px !important;
+        }
+        @media (max-width: 575.98px) {
+            .customer-kpi-row { --bs-gutter-x: .5rem; --bs-gutter-y: .5rem; }
+            .customer-kpi-row > [class*="col-"] { padding-left: calc(var(--bs-gutter-x) * .5); padding-right: calc(var(--bs-gutter-x) * .5); }
+            .kpi-card-custom.p-3 { padding: .55rem !important; border-radius: 10px; border-left-width: 3px; min-height: 76px; }
+            .kpi-card-custom .text-muted { font-size: .57rem !important; line-height: 1.15; display: block; }
+            .kpi-card-custom h3 { font-size: .95rem; line-height: 1.1; overflow-wrap: anywhere; }
+            .customer-filter-layout { gap: .65rem !important; }
+            .customer-filter-tabs { width: 100%; flex-wrap: nowrap !important; gap: .4rem !important; }
+            .customer-filter-tabs .filter-tab-btn { flex: 1 1 0; min-width: 0; padding: 7px 5px; font-size: .67rem; white-space: nowrap; }
+            .customer-filter-tabs .badge { font-size: .58rem; padding: .25em .4em; }
+            .customer-search { width: 100%; max-width: none !important; }
+            .customer-table th,
+            .customer-table td { padding-left: 8px !important; padding-right: 8px !important; }
+            .customer-actions {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 4px !important;
+            }
+            .customer-actions > * {
+                width: 100%;
+                min-width: 0;
+                height: 28px;
+                min-height: 28px !important;
+                margin: 0 !important;
+                padding: 4px 6px !important;
+                font-size: 11px !important;
+                line-height: 1.2;
+                justify-content: center;
+                text-align: center;
+            }
+        }
+        .whatsapp-btn {
+            background: #25d366;
+            color: #ffffff;
+            border: none;
+            font-weight: 600;
+            font-size: 13px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(37, 211, 102, 0.3);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.15s ease, transform 0.15s ease;
+        }
+        .whatsapp-btn:hover {
+            background: #1da851;
+            color: #ffffff;
+            transform: scale(1.02);
+        }
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     NAVBAR
+====================================================== -->
+
+<nav class="navbar navbar-dark fixed-top">
+
+    <div class="container-fluid">
+
+        <div class="d-flex align-items-center">
+
+            <!-- MOBILE MENU BUTTON -->
+            <button
+                class="btn btn-outline-light d-lg-none me-2"
+                type="button"
+                data-bs-toggle="offcanvas"
+                data-bs-target="#dashboardSidebar"
+                aria-controls="dashboardSidebar"
+                aria-label="Open navigation menu"
+                data-bs-toggle="tooltip"
+                title="Open Menu"
+            >
+                ☰
+            </button>
+
+            <!-- BRAND -->
+            <a
+                class="navbar-brand fw-bold d-flex align-items-center gap-2"
+                href="dashboard.html"
+                data-bs-toggle="tooltip"
+                title="Go to Home"
+            >
+                <img src="../image/saravanan_logo.jpg" alt="Mill Logo" width="30" height="30" class="nav-brand-logo rounded-circle">
+                <span class="mill-name-brand">SHARMILA RICE MILL</span>
+            </a>
+
+        </div>
+
+
+        <!-- RIGHT SIDE: D DASHBOARD BUTTON & PROFILE DROPDOWN -->
+        <div class="d-flex align-items-center gap-2">
+
+            <!-- QUICK DASHBOARD "D" BUTTON -->
+            <a
+                href="dashboard.html"
+                class="nav-btn-d"
+                data-bs-toggle="tooltip"
+                data-bs-placement="bottom"
+                title="Go to Dashboard (D)"
+            >
+                <span>🏠</span>
+                <span class="d-letter">D</span>
+            </a>
+
+            <!-- PROFILE & SETTINGS DROPDOWN -->
+            <div class="dropdown">
+                <button
+                    class="btn btn-outline-light btn-sm rounded-circle p-1 d-flex align-items-center justify-content-center nav-profile-btn"
+                    type="button"
+                    id="navProfileDropdown"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                    title="Account & Settings"
+                >
+                    <img src="../image/saravanan_logo.jpg" alt="Profile" width="28" height="28" class="nav-profile-img rounded-circle">
+                </button>
+
+                <ul class="dropdown-menu dropdown-menu-end shadow-lg p-3 nav-profile-menu" aria-labelledby="navProfileDropdown" style="min-width: 270px;">
+                    <!-- Mill & Owner Info -->
+                    <li class="pb-2 mb-2 border-bottom">
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="../image/saravanan_logo.jpg" width="36" height="36" class="nav-profile-img rounded-circle flex-shrink-0">
+                            <div class="overflow-hidden">
+                                <strong class="d-block text-truncate mill-display-name" style="font-size: 13.5px;">SHARMILA RICE MILL</strong>
+                                <small class="text-muted d-block text-truncate owner-display-name">Owner</small>
+                            </div>
+                        </div>
+                        <div class="mt-2 text-muted" style="font-size: 11.5px; line-height: 1.4;">
+                            <div class="d-flex align-items-center gap-1 text-truncate"><span class="small">✉️</span> <span class="owner-display-email">owner@gmail.com</span></div>
+                            <div class="d-flex align-items-center gap-1"><span class="small">📞</span> <span class="owner-display-phone">+91 98765 43210</span></div>
+                        </div>
+                    </li>
+
+                    <!-- Edit Profile / Rice Mill Details -->
+                    <li>
+                        <button type="button" class="dropdown-item rounded py-2 d-flex align-items-center gap-2" onclick="openProfileModal()">
+                            <span>⚙️</span> <span data-i18n="nav.editProfile">Edit Mill & Profile</span>
+                        </button>
+                    </li>
+
+                    <!-- Language Toggle inside Dropdown -->
+                    <li>
+                        <button type="button" class="dropdown-item rounded py-2 d-flex align-items-center justify-content-between lang-toggle-btn">
+                            <span class="d-flex align-items-center gap-2"><span>🌐</span> <span data-i18n="nav.language">Language</span></span>
+                            <span class="badge bg-primary lang-badge-text">தமிழ் / EN</span>
+                        </button>
+                    </li>
+
+                    <li class="dropdown-divider my-2"></li>
+
+                    <!-- Logout -->
+                    <li>
+                        <a href="login.html" class="dropdown-item rounded py-2 text-danger d-flex align-items-center gap-2">
+                            <span>🚪</span> <span data-i18n="nav.logout">Logout</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+
+    </div>
+
+</nav>
+
+
+<!-- =====================================================
+     SIDEBAR
+====================================================== -->
+
+<aside
+    class="dashboard-sidebar offcanvas-lg offcanvas-start"
+    tabindex="-1"
+    id="dashboardSidebar"
+    aria-labelledby="dashboardSidebarLabel"
+>
+
+    <div class="offcanvas-header d-lg-none">
+
+        <h5 class="offcanvas-title text-white" id="dashboardSidebarLabel">
+            Menu
+        </h5>
+
+        <button
+            type="button"
+            class="btn-close btn-close-white"
+            data-bs-dismiss="offcanvas"
+            aria-label="Close"
+        ></button>
+
+    </div>
+
+    <div class="offcanvas-body d-flex flex-column">
+
+        <div class="menu-title">
+            <h4 data-i18n="menu.title">MENU</h4>
+        </div>
+
+        <div class="menu-list">
+
+            <!-- NEW BILL -->
+            <a href="new-bill.html" class="menu-card">
+                <span class="menu-icon">🧾</span>
+                <div>
+                    <strong data-i18n="menu.newBill.title">New Bill</strong>
+                    <small data-i18n="menu.newBill.sub">Create a new customer bill</small>
+                </div>
+            </a>
+
+            <!-- BILL HISTORY -->
+            <a href="bill-history.html" class="menu-card">
+                <span class="menu-icon">📋</span>
+                <div>
+                    <strong data-i18n="menu.billHistory.title">Bill History</strong>
+                    <small data-i18n="menu.billHistory.sub">View saved bills and reports</small>
+                </div>
+            </a>
+
+            <!-- RATE MANAGEMENT -->
+            <a href="rates.html" class="menu-card">
+                <span class="menu-icon">💰</span>
+                <div>
+                    <strong data-i18n="menu.rates.title">Rate Management</strong>
+                    <small data-i18n="menu.rates.sub">Manage service rates</small>
+                </div>
+            </a>
+
+            <!-- STOCK STORAGE -->
+            <a href="stock.html" class="menu-card">
+                <span class="menu-icon">📦</span>
+                <div>
+                    <strong data-i18n="menu.stock.title">Stock Storage</strong>
+                    <small data-i18n="menu.stock.sub">Manage stock products</small>
+                </div>
+            </a>
+
+            <!-- CUSTOMERS & PENDING - ACTIVE -->
+            <a href="customers.html" class="menu-card active">
+                <span class="menu-icon">👥</span>
+                <div>
+                    <strong data-i18n="menu.customers.title">Customers & Pending</strong>
+                    <small data-i18n="menu.customers.sub">Address book & balances</small>
+                </div>
+            </a>
+
+        </div>
+
+    </div>
+
+</aside>
+
+
+
+<!-- =====================================================
+     MAIN CONTENT
+====================================================== -->
+
+<main class="dashboard-main">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+
+        <div>
+            <h2 class="page-title mb-1" data-i18n="customers.pageTitle">
+                Customer Pending Balances
+            </h2>
+           
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         KPI CARDS (TOTALS & PENDING STATS)
+    ================================================== -->
+    <div class="row g-3 mb-4 customer-kpi-row">
+
+        <!-- TOTAL PENDING AMOUNT -->
+        <div class="col-4">
+            <div class="card kpi-card-custom kpi-pending-danger p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small text-uppercase fw-bold" data-i18n="customers.cardTotalPending">Total Pending Balance</span>
+                        <h3 class="mb-0 mt-1 fw-bold text-danger" id="kpiTotalPending">₹0.00</h3>
+                    </div>
+                    <span style="font-size: 2.4rem;"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- CUSTOMERS WITH PENDING -->
+        <div class="col-4">
+            <div class="card kpi-card-custom kpi-count-warning p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small text-uppercase fw-bold" data-i18n="customers.cardPendingCustomers">Customers with Pending</span>
+                        <h3 class="mb-0 mt-1 fw-bold text-warning-emphasis" id="kpiPendingCount">0</h3>
+                    </div>
+                    <span style="font-size: 2.4rem;"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- TOTAL CUSTOMERS IN ADDRESS BOOK -->
+        <div class="col-4">
+            <div class="card kpi-card-custom kpi-customers-primary p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small text-uppercase fw-bold" data-i18n="customers.cardTotalCustomers">Total Customers</span>
+                        <h3 class="mb-0 mt-1 fw-bold text-primary" id="kpiTotalCount">0</h3>
+                    </div>
+                    <span style="font-size: 2.4rem;"></span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         FILTER TABS & SEARCH BAR
+    ================================================== -->
+    <div class="card shadow-sm border-0 mb-4" style="border-radius: 14px;">
+        <div class="card-body p-3">
+
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-stretch align-items-md-center gap-3 customer-filter-layout">
+
+                <!-- TABS: PENDING ONLY (DEFAULT) vs ALL CUSTOMERS -->
+                <div class="d-flex align-items-center gap-2 flex-wrap customer-filter-tabs">
+                    <button
+                        type="button"
+                        class="filter-tab-btn active pending-tab"
+                        id="tabPendingOnly"
+                        onclick="setPendingFilter(true)"
+                    >
+                        <span data-i18n="customers.tabPendingOnly">Pending Balance</span>
+                        <span class="badge bg-white text-danger ms-1" id="badgePendingCount">0</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="filter-tab-btn"
+                        id="tabAllCustomers"
+                        onclick="setPendingFilter(false)"
+                    >
+                        <span data-i18n="customers.tabAll"> All Customers</span>
+                        <span class="badge bg-light text-dark ms-1" id="badgeAllCount">0</span>
+                    </button>
+                </div>
+
+                <!-- SEARCH INPUT -->
+                <div class="flex-grow-1 customer-search" style="max-width: 420px;">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0"></span>
+                        <input
+                            type="text"
+                            class="form-control border-start-0"
+                            id="customerSearchInput"
+                            placeholder="Search by customer name, phone, or address..."
+                            data-i18n-placeholder="customers.searchPlaceholder"
+                            oninput="filterCustomersLocally()"
+                        >
+                        <button
+                            class="btn btn-outline-secondary"
+                            type="button"
+                            id="clearSearchBtn"
+                            onclick="clearSearch()"
+                            title="Clear search"
+                        >&times;</button>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- =================================================
+         CUSTOMERS TABLE CARD
+    ================================================== -->
+    <div class="card shadow-sm border-0" style="border-radius: 14px; overflow: hidden;">
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered text-center align-middle mb-0 customer-table">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="ps-3 py-3" style="width: 50px;" data-i18n="customers.th.sno">#</th>
+                            <th class="py-3" style="min-width: 150px;" data-i18n="customers.th.billNo">Bill No.</th>
+                            <th class="py-3" style="min-width: 170px;" data-i18n="customers.th.name">Customer Name</th>
+                            <th class="py-3" style="min-width: 140px;" data-i18n="customers.th.phone">Phone Number</th>
+                            <th class="py-3" style="min-width: 220px;" data-i18n="customers.th.address">Customer Address Book</th>
+                            <th class="py-3" style="min-width: 160px;" data-i18n="customers.th.pending">Pending Balance (₹)</th>
+                            <th class="py-3 text-center pe-3" style="min-width: 240px;" data-i18n="customers.th.actions">Actions </th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="customerTableBody">
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+                                Loading customers...
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div id="customerPagination" class="d-flex justify-content-between align-items-center flex-wrap gap-2 px-3 py-3" aria-live="polite"></div>
+
+        </div>
+
+    </div>
+
+</main>
+
+
+
+<!-- =====================================================
+     ADD / EDIT CUSTOMER MODAL
+====================================================== -->
+
+<div
+    class="modal fade"
+    id="customerModal"
+    tabindex="-1"
+    aria-hidden="true"
+>
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+
+            <!-- MODAL HEADER -->
+            <div class="modal-header bg-primary text-white">
+
+                <h5
+                    class="modal-title fw-bold mb-0"
+                    id="customerModalTitle"
+                    data-i18n="customers.modalAddTitle"
+                >
+                    Add Customer to Address Book
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close btn-close-white"
+                    data-bs-dismiss="modal"
+                    aria-label="Close"
+                ></button>
+
+            </div>
+
+
+            <!-- MODAL BODY -->
+            <div class="modal-body p-4">
+
+                <!-- NAME -->
+                <div class="mb-3">
+                    <label for="customerName" class="form-label fw-semibold small">
+                        Customer Name / வாடிக்கையாளர் பெயர் <span class="text-danger">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="customerName"
+                        placeholder="e.g. Ramesh"
+                        required
+                    >
+                </div>
+
+                <!-- PHONE -->
+                <div class="mb-3">
+                    <label for="customerPhone" class="form-label fw-semibold small">
+                        Phone Number / தொலைபேசி எண்
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text">📞</span>
+                        <input
+                            type="tel"
+                            class="form-control"
+                            id="customerPhone"
+                            placeholder="e.g. 9876543210"
+                        >
+                    </div>
+                    <small class="text-muted" style="font-size: 11px;">
+                        Required for 1-click WhatsApp balance reminder messages
+                    </small>
+                </div>
+
+                <!-- ADDRESS -->
+                <div class="mb-3">
+                    <label for="customerAddress" class="form-label fw-semibold small">
+                        Address / முகவரி
+                    </label>
+                    <textarea
+                        class="form-control"
+                        id="customerAddress"
+                        rows="3"
+                        placeholder="Village / Street / Town"
+                    ></textarea>
+                </div>
+
+            </div>
+
+
+            <!-- MODAL FOOTER -->
+            <div class="modal-footer bg-light border-0 p-3">
+
+                <button
+                    type="button"
+                    class="btn btn-secondary px-3"
+                    data-bs-dismiss="modal"
+                    data-i18n="common.cancel"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="button"
+                    class="btn btn-primary px-4 fw-bold"
+                    id="saveCustomerBtn"
+                    data-i18n="common.save"
+                >
+                    Save Customer
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- Record a payment against one of this customer's pending bills -->
+<div class="modal fade" id="customerPaymentModal" tabindex="-1" aria-labelledby="customerPaymentTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-success text-white">
+                <div>
+                    <h5 class="modal-title fw-bold" id="customerPaymentTitle">Receive Customer Payment</h5>
+                    <div class="small" id="paymentCustomerName"></div>
+                    <div class="small" id="paymentCustomerPending"></div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="paymentBillSelect" class="form-label fw-semibold">Pending bill</label>
+                    <select class="form-select" id="paymentBillSelect"></select>
+                </div>
+                <div id="paymentBillDetails" class="border rounded-3 p-3 mb-3 bg-light" hidden aria-live="polite"></div>
+                <div class="mb-3">
+                    <label for="customerPaymentAmount" class="form-label fw-semibold">Amount received (₹)</label>
+                    <input class="form-control" id="customerPaymentAmount" type="number" min="0.01" step="0.01" inputmode="decimal">
+                    <small class="text-muted">Defaults to the bill's full pending amount. You can enter a partial payment.</small>
+                </div>
+                <div class="mb-3">
+                    <label for="customerPaymentMethod" class="form-label fw-semibold">Payment method</label>
+                    <select class="form-select" id="customerPaymentMethod">
+                        <option>Cash</option><option>UPI</option><option>Card</option><option>Bank</option>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label for="customerPaymentTransaction" class="form-label fw-semibold">Transaction ID (optional)</label>
+                    <input class="form-control" id="customerPaymentTransaction" type="text" maxlength="100">
+                </div>
+                <div id="customerPaymentError" class="small text-danger" role="alert"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success fw-semibold" id="saveCustomerPaymentBtn">Save Payment</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =====================================================
+     FOOTER
+====================================================== -->
+
+<footer class="dashboard-footer" data-i18n="footer.copyright">
+    © 2026 Sharmila Rice Mill
+</footer>
+
+
+
+<!-- =====================================================
+     BOOTSTRAP JS
+====================================================== -->
+
+<script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+></script>
+
+<!-- =====================================================
+     LANGUAGE & GLOBAL ALERTS
+====================================================== -->
+
+<script src="../js/language.js?v=20261015-account-profile-cache"></script>
+
+<!-- =====================================================
+     CUSTOMERS JS
+====================================================== -->
+
+<script src="../js/customers.js?v=20261015-account-tamil"></script>
+<script src="../js/mobile-nav.js?v=20261014-4"></script>
+    
+</body>
+
+</html>

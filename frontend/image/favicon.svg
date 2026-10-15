@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="millGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#15803d" />
+      <stop offset="100%" stop-color="#166534" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background Circle -->
+  <circle cx="32" cy="32" r="30" fill="url(#millGrad)" stroke="#fef08a" stroke-width="2" />
+
+  <!-- Rice Bowl / Mill base -->
+  <path d="M18 36 C18 48 46 48 46 36 Z" fill="#ffffff" stroke="#f59e0b" stroke-width="1.5" />
+
+  <!-- Rice Grain Stalks (Left) -->
+  <path d="M26 34 C22 28 20 22 24 16 C26 22 28 26 26 34 Z" fill="url(#goldGrad)" />
+  <path d="M22 28 C17 25 16 19 20 15 C23 20 24 23 22 28 Z" fill="url(#goldGrad)" />
+  
+  <!-- Rice Grain Stalks (Right) -->
+  <path d="M38 34 C42 28 44 22 40 16 C38 22 36 26 38 34 Z" fill="url(#goldGrad)" />
+  <path d="M42 28 C47 25 48 19 44 15 C41 20 40 23 42 28 Z" fill="url(#goldGrad)" />
+
+  <!-- Center Rice Stalk -->
+  <path d="M32 35 C30 27 30 19 32 12 C34 19 34 27 32 35 Z" fill="url(#goldGrad)" />
+
+  <!-- Steam / Aroma lines -->
+  <path d="M28 10 C27 7 30 5 29 3" stroke="#fef08a" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.8" />
+  <path d="M35 10 C34 7 37 5 36 3" stroke="#fef08a" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.8" />
+
+  <!-- Base stand -->
+  <rect x="25" y="47" width="14" height="3" rx="1.5" fill="#fef08a" />
+</svg>
