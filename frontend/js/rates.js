@@ -1,7 +1,7 @@
 "use strict";
 
 /* =========================================================
-   SHARMILA RICE MILL
+   SARAVANAN RICE MILL
    RATE MANAGEMENT
    FASTAPI + SQLITE
    ========================================================= */
@@ -37,7 +37,7 @@ async function loadServices() {
         console.error("Load error:", error);
 
         alert(
-            "Unable to connect to SHARMILA RICE MILL server.\n\n" +
+            "Unable to connect to SARAVANAN RICE MILL server.\n\n" +
             "Please make sure FastAPI is running."
         );
     }

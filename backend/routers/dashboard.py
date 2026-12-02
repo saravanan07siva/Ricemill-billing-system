@@ -16,8 +16,8 @@ def get_dashboard_summary(db: Session = Depends(get_db)):
     today_start = datetime(now.year, now.month, now.day, 0, 0, 0)
     month_start = datetime(now.year, now.month, 1, 0, 0, 0)
 
-    # All bills
-    all_bills = db.query(models.Bill).all()
+    # All active bills (exclude cancelled)
+    all_bills = db.query(models.Bill).filter(models.Bill.payment_status != "Cancelled").all()
 
     today_bills = [b for b in all_bills if b.created_at and b.created_at >= today_start]
     month_bills = [b for b in all_bills if b.created_at and b.created_at >= month_start]
@@ -69,7 +69,10 @@ def get_dashboard_charts(
     start_date = today - timedelta(days=days - 1)
     start_datetime = datetime(start_date.year, start_date.month, start_date.day, 0, 0, 0)
 
-    bills = db.query(models.Bill).filter(models.Bill.created_at >= start_datetime).all()
+    bills = db.query(models.Bill).filter(
+        models.Bill.created_at >= start_datetime,
+        models.Bill.payment_status != "Cancelled"
+    ).all()
 
     # Group by date string YYYY-MM-DD
     data_by_date = {}

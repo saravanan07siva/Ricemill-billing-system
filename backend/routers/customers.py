@@ -14,17 +14,40 @@ import urllib.parse
 from whatsapp import clean_phone_number
 
 
-def create_customer_whatsapp_url(customer_name: str, phone: str, pending_amount: float, mill_name: str = "Sharmila Rice Mill", mill_phone: str = "9876543210") -> str:
-    """Creates a polite WhatsApp reminder message link."""
+def create_customer_whatsapp_url(
+    customer_name: str,
+    phone: str,
+    pending_amount: float,
+    bill_numbers: Optional[list] = None,
+    mill_name: str = "SARAVANAN RICE MILL",
+    mill_tamil_name: str = "சரவணன் ரைஸ் மில்",
+    mill_phone: str = "9876543210"
+) -> str:
+    """Creates a polite, clear bilingual WhatsApp reminder message link."""
     clean_phone = clean_phone_number(phone) if phone else ""
+    bills_text = ", ".join(bill_numbers[:3]) if bill_numbers else ""
+    if bill_numbers and len(bill_numbers) > 3:
+        bills_text += f" (+{len(bill_numbers) - 3} more)"
+    bill_line_ta = f"📋 *பில் எண்:* {bills_text}\n" if bills_text else ""
+    bill_line_en = f" (Bill: {bills_text})" if bills_text else ""
+
+    header_mill = f"{mill_name}"
+    if mill_tamil_name:
+        header_mill += f" ({mill_tamil_name})"
+
     msg = (
-        f"🌾 *{mill_name}* 🌾\n\n"
-        f"வணக்கம் *{customer_name}*,\n"
-        f"தங்களின் ரைஸ் மில் பில்லிங் பாக்கி தொகை: *₹{pending_amount:,.2f}*.\n\n"
+        f"🌾 *{header_mill}* 🌾\n\n"
+        f"வணக்கம் *{customer_name}* அவர்களுக்கு,\n"
+        f"தங்களின் ரைஸ் மில் பில்லிங் நிலுவைத் தொகை விவரம்:\n"
+        f"{bill_line_ta}"
+        f"💰 *நிலுவைத் தொகை (Pending):* ₹{pending_amount:,.2f}\n\n"
         f"தயவுசெய்து இத்தொகையை விரைவில் செலுத்துமாறு அன்புடன் கேட்டுக்கொள்கிறோம்.\n\n"
-        f"Dear {customer_name}, your pending balance is ₹{pending_amount:,.2f}. Kindly clear the payment at your earliest convenience.\n\n"
-        f"நன்றி! / Thank You!\n"
-        f"தொடர்புக்கு: {mill_phone}"
+        f"---\n"
+        f"Dear *{customer_name}*,\n"
+        f"Friendly reminder: your pending balance is *₹{pending_amount:,.2f}*{bill_line_en}.\n"
+        f"Kindly clear the payment at your earliest convenience.\n\n"
+        f"📞 *தொடர்புக்கு / Contact:* {mill_phone}\n"
+        f"🙏 *நன்றி / Thank You!*"
     )
     encoded_msg = urllib.parse.quote(msg)
     if clean_phone:
@@ -51,7 +74,7 @@ def customer_bills_query(db: Session, customer: models.Customer):
                 models.Bill.customer_name == customer.name
             ))
 
-    return db.query(models.Bill).filter(or_(*conditions))
+    return db.query(models.Bill).filter(or_(*conditions), models.Bill.payment_status != "Cancelled")
 
 
 @router.get("", response_model=List[schemas.CustomerOut])
@@ -70,17 +93,23 @@ def get_customers(
                 models.Customer.address.ilike(s)
             )
         )
-    customers = query.order_by(models.Customer.name.asc()).all()
+    customers = query.all()
 
     # Retrieve Mill Contact Info for Reminders
     mill_name_rec = db.query(models.MillSetting).filter(models.MillSetting.key == "mill_name").first()
-    mill_name = mill_name_rec.value if mill_name_rec and mill_name_rec.value else "Sharmila Rice Mill"
+    mill_name = mill_name_rec.value if mill_name_rec and mill_name_rec.value else "SARAVANAN RICE MILL"
+    mill_tamil_rec = db.query(models.MillSetting).filter(models.MillSetting.key == "mill_tamil_name").first()
+    mill_tamil_name = mill_tamil_rec.value if mill_tamil_rec and mill_tamil_rec.value else "சரவணன் ரைஸ் மில்"
     mill_phone_rec = db.query(models.MillSetting).filter(models.MillSetting.key == "mill_phone").first()
     mill_phone = mill_phone_rec.value if mill_phone_rec and mill_phone_rec.value else "9876543210"
 
     results = []
+    matched_bill_ids = set()
+
     for c in customers:
         c_bills = customer_bills_query(db, c).order_by(models.Bill.id.desc()).all()
+        for b in c_bills:
+            matched_bill_ids.add(b.id)
 
         total_billed = sum(b.total_amount for b in c_bills)
         total_paid = sum(b.paid_amount for b in c_bills)
@@ -89,11 +118,16 @@ def get_customers(
         if pending_only and total_pending <= 0:
             continue
 
+        bill_nums = [bill.bill_number for bill in c_bills if bill.bill_number]
+        pending_nums = [bill.bill_number for bill in c_bills if bill.pending_amount > 0.01 and bill.bill_number]
+
         wa_url = create_customer_whatsapp_url(
             customer_name=c.name or "Customer",
             phone=c.phone or "",
             pending_amount=round(total_pending, 2),
+            bill_numbers=pending_nums,
             mill_name=mill_name,
+            mill_tamil_name=mill_tamil_name,
             mill_phone=mill_phone
         ) if total_pending > 0 and c.phone else None
 
@@ -108,21 +142,67 @@ def get_customers(
             total_billed_amount=round(total_billed, 2),
             total_paid_amount=round(total_paid, 2),
             total_pending_amount=round(total_pending, 2),
-            bill_numbers=[
-                bill.bill_number
-                for bill in c_bills
-                if bill.bill_number
-            ],
-            pending_bill_numbers=[
-                bill.bill_number
-                for bill in c_bills
-                if bill.pending_amount > 0.01 and bill.bill_number
-            ],
-            whatsapp_reminder_url=wa_url
+            bill_numbers=bill_nums,
+            pending_bill_numbers=pending_nums,
+            whatsapp_reminder_url=wa_url,
+            latest_bill_number=bill_nums[0] if bill_nums else None,
+            latest_bill_date=c_bills[0].created_at if c_bills else c.created_at
         ))
 
-    # Sort customers with pending balance highest first
-    results.sort(key=lambda x: (x.total_pending_amount or 0), reverse=True)
+    # Include any bills that weren't linked to a customer row so no bill is missing
+    unmatched_query = db.query(models.Bill).filter(models.Bill.payment_status != "Cancelled")
+    if matched_bill_ids:
+        unmatched_query = unmatched_query.filter(models.Bill.id.notin_(matched_bill_ids))
+    unmatched_bills = unmatched_query.order_by(models.Bill.id.desc()).all()
+
+    for b in unmatched_bills:
+        if pending_only and b.pending_amount <= 0:
+            continue
+        if search:
+            s_lower = search.strip().lower()
+            if (s_lower not in (b.customer_name or "").lower() and
+                s_lower not in (b.customer_phone or "").lower() and
+                s_lower not in (b.customer_address or "").lower()):
+                continue
+        results.append(schemas.CustomerOut(
+            id=100000 + b.id,
+            name=b.customer_name or "Walk-in Customer",
+            phone=b.customer_phone,
+            address=b.customer_address,
+            created_at=b.created_at,
+            updated_at=b.created_at,
+            total_bills_count=1,
+            total_billed_amount=round(b.total_amount, 2),
+            total_paid_amount=round(b.paid_amount, 2),
+            total_pending_amount=round(b.pending_amount, 2),
+            bill_numbers=[b.bill_number] if b.bill_number else [],
+            pending_bill_numbers=[b.bill_number] if b.pending_amount > 0.01 and b.bill_number else [],
+            whatsapp_reminder_url=create_customer_whatsapp_url(
+                customer_name=b.customer_name or "Customer",
+                phone=b.customer_phone or "",
+                pending_amount=round(b.pending_amount, 2),
+                bill_numbers=[b.bill_number] if b.bill_number else [],
+                mill_name=mill_name,
+                mill_tamil_name=mill_tamil_name,
+                mill_phone=mill_phone
+            ) if b.pending_amount > 0.01 and b.customer_phone else None,
+            latest_bill_number=b.bill_number,
+            latest_bill_date=b.created_at
+        ))
+
+    # Sort results: Latest printed bill at the top (1st row, 1 to n)!
+    import re
+
+    def customer_sort_key(c_out):
+        latest_num = 0
+        if c_out.bill_numbers:
+            for bn in c_out.bill_numbers:
+                digits = re.findall(r'\d+', str(bn))
+                if digits:
+                    latest_num = max(latest_num, int(digits[-1]))
+        return (latest_num, c_out.id)
+
+    results.sort(key=customer_sort_key, reverse=True)
     return results
 
 

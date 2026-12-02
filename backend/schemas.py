@@ -121,6 +121,8 @@ class CustomerOut(BaseModel):
     bill_numbers: List[str] = Field(default_factory=list)
     pending_bill_numbers: List[str] = Field(default_factory=list)
     whatsapp_reminder_url: Optional[str] = None
+    latest_bill_number: Optional[str] = None
+    latest_bill_date: Optional[datetime] = None
 
 
 # ==========================================
@@ -196,12 +198,20 @@ class BillCreate(BaseModel):
     items: List[BillItemCreate] = []
 
 
+class BillCancelRequest(BaseModel):
+    reason: Optional[str] = None
+
+
 class BillUpdate(BaseModel):
     customer_name: Optional[str] = None
     customer_phone: Optional[str] = None
     customer_address: Optional[str] = None
     notes: Optional[str] = None
     payment_method: Optional[str] = None
+    paid_amount: Optional[float] = None
+    pending_amount: Optional[float] = None
+    payment_status: Optional[str] = None
+    transaction_id: Optional[str] = None
 
 
 class BillOut(BaseModel):
@@ -429,6 +439,26 @@ class IncomeReportSummary(BaseModel):
     bills: List[BillDetailOut] = []
 
 
+class DailyClosingSummary(BaseModel):
+    date: str
+    mill_name: str
+    mill_tamil_name: Optional[str] = None
+    owner_phone: Optional[str] = None
+    total_bills_count: int
+    fully_paid_bills_count: int
+    partial_bills_count: int
+    cancelled_bills_count: int
+    total_sales: float
+    total_collected_today: float
+    cash_in_drawer: float
+    online_collected: float
+    other_collected: float
+    payment_breakdown: dict
+    new_pending_today: float
+    old_debt_collected_today: float
+    whatsapp_summary_text: str
+
+
 # ==========================================
 # SETTING SCHEMAS
 # ==========================================
@@ -441,3 +471,265 @@ class SettingItem(BaseModel):
 
 class SettingsUpdate(BaseModel):
     settings: List[SettingItem]
+
+
+# ==========================================
+# ELECTRICITY / EB MANAGEMENT SCHEMAS
+# ==========================================
+
+class MeterCreate(BaseModel):
+    meter_number: str
+    consumer_number: Optional[str] = None
+    meter_name: Optional[str] = "Main Mill Meter"
+    tariff_code: Optional[str] = "III-B"
+    connection_type: Optional[str] = "MANUAL"  # "SMART_IOT", "MODBUS_RS485", "ESP32", "MANUAL"
+    device_token: Optional[str] = None
+    ip_address: Optional[str] = None
+
+
+class MeterUpdate(BaseModel):
+    consumer_number: Optional[str] = None
+    meter_name: Optional[str] = None
+    tariff_code: Optional[str] = None
+    connection_type: Optional[str] = None
+    device_token: Optional[str] = None
+    ip_address: Optional[str] = None
+    is_active: Optional[bool] = None
+
+
+class MeterOut(BaseModel):
+    id: int
+    meter_number: str
+    consumer_number: Optional[str] = None
+    meter_name: str
+    tariff_code: str
+    connection_type: str
+    status: str
+    ip_address: Optional[str] = None
+    last_sync_time: Optional[datetime] = None
+    is_active: bool
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ReadingManualCreate(BaseModel):
+    meter_number: Optional[str] = None  # If not provided, defaults to primary active meter
+    meter_id: Optional[int] = None
+    reading_kwh: float
+    reading_date: Optional[str] = None  # YYYY-MM-DD
+    reading_time: Optional[str] = None  # HH:MM
+    voltage: Optional[float] = 415.0
+    current_amps: Optional[float] = 0.0
+    power_factor: Optional[float] = 0.95
+    notes: Optional[str] = None
+
+
+class ReadingIngestCreate(BaseModel):
+    meter_number: str
+    reading_kwh: float
+    timestamp: Optional[str] = None
+    voltage: Optional[float] = 415.0
+    current_amps: Optional[float] = 0.0
+    power_factor: Optional[float] = 0.95
+    device_token: Optional[str] = None
+
+
+class ReadingEdit(BaseModel):
+    updated_reading_kwh: float
+    edit_reason: str
+    edited_by: Optional[str] = "admin"
+
+
+class ReadingOut(BaseModel):
+    id: int
+    meter_id: int
+    reading_timestamp: datetime
+    reading_kwh: float
+    reading_source: str
+    voltage: float
+    current_amps: float
+    power_factor: float
+    is_valid: bool
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class DailyUsageOut(BaseModel):
+    id: int
+    meter_id: int
+    usage_date: str
+    opening_reading: float
+    closing_reading: float
+    units_consumed: float
+    tariff_rate: float
+    estimated_cost: float
+    reading_source: str
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class TariffCreate(BaseModel):
+    tariff_code: str
+    tariff_name: str
+    rate_per_kwh: float = 9.50
+    fixed_charges_per_kw: float = 120.0
+    tax_percentage: float = 5.0
+
+
+class TariffUpdate(BaseModel):
+    tariff_name: Optional[str] = None
+    rate_per_kwh: Optional[float] = None
+    fixed_charges_per_kw: Optional[float] = None
+    tax_percentage: Optional[float] = None
+    is_active: Optional[bool] = None
+
+
+class TariffOut(BaseModel):
+    id: int
+    tariff_code: str
+    tariff_name: str
+    rate_per_kwh: float
+    fixed_charges_per_kw: float
+    tax_percentage: float
+    is_active: bool
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class MonthlyEbBillCreate(BaseModel):
+    meter_id: Optional[int] = None
+    bill_month: str  # YYYY-MM
+    actual_bill_amount: float
+    fixed_charges: Optional[float] = 0.0
+    tax_amount: Optional[float] = 0.0
+    other_charges: Optional[float] = 0.0
+    bill_due_date: Optional[str] = None  # YYYY-MM-DD
+    bill_date: Optional[str] = None  # YYYY-MM-DD
+    payment_status: Optional[str] = "Unpaid"  # "Paid", "Unpaid", "Partially Paid"
+    transaction_id: Optional[str] = None
+    notes: Optional[str] = None
+
+
+class MonthlyEbBillUpdate(BaseModel):
+    actual_bill_amount: Optional[float] = None
+    fixed_charges: Optional[float] = None
+    tax_amount: Optional[float] = None
+    other_charges: Optional[float] = None
+    bill_due_date: Optional[str] = None
+    payment_status: Optional[str] = None
+    payment_date: Optional[str] = None
+    transaction_id: Optional[str] = None
+    notes: Optional[str] = None
+
+
+class MonthlyEbBillOut(BaseModel):
+    id: int
+    meter_id: int
+    bill_month: str
+    total_units: float
+    estimated_cost: float
+    actual_bill_amount: float
+    fixed_charges: float
+    tax_amount: float
+    other_charges: float
+    bill_due_date: Optional[datetime] = None
+    bill_date: Optional[datetime] = None
+    payment_status: str
+    payment_date: Optional[datetime] = None
+    transaction_id: Optional[str] = None
+    notes: Optional[str] = None
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ElectricityDashboardSummary(BaseModel):
+    meter_number: str
+    meter_name: str
+    connection_type: str
+    status: str
+    last_sync_time: Optional[str] = None
+    latest_reading_kwh: float
+    today_units: float
+    today_estimated_cost: float
+    month_total_units: float
+    month_estimated_cost: float
+    latest_actual_bill: Optional[float] = None
+    latest_bill_month: Optional[str] = None
+    latest_bill_status: Optional[str] = None
+    tariff_rate: float
+    daily_chart_points: List[dict] = []
+    monthly_chart_points: List[dict] = []
+
+
+class TwoMonthComparisonOut(BaseModel):
+    previous_month: str
+    current_month: str
+    prev_units: float
+    curr_units: float
+    units_diff: float
+    units_change_pct: float
+    prev_estimated_cost: float
+    curr_estimated_cost: float
+    cost_diff: float
+    cost_change_pct: float
+    prev_actual_bill: float
+    curr_actual_bill: float
+    bill_diff: float
+    bill_change_pct: float
+
+
+# ==========================================
+# LABOUR & ATTENDANCE SCHEMAS
+# ==========================================
+
+class LabourCreate(BaseModel):
+    name: str
+    tamil_name: Optional[str] = None
+    phone: Optional[str] = None
+    role: str = "General Labour"
+    daily_wage: float = 500.0
+
+
+class LabourOut(BaseModel):
+    id: int
+    name: str
+    tamil_name: Optional[str] = None
+    phone: Optional[str] = None
+    role: str
+    daily_wage: float
+    is_active: bool
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class LabourAttendanceInRequest(BaseModel):
+    labour_id: int
+    device_timestamp: Optional[datetime] = None
+    notes: Optional[str] = None
+
+
+class LabourAttendanceOutRequest(BaseModel):
+    labour_id: int
+    device_timestamp: Optional[datetime] = None
+    notes: Optional[str] = None
+
+
+class LabourAttendanceOut(BaseModel):
+    id: int
+    labour_id: int
+    labour_name: str
+    labour_tamil_name: Optional[str] = None
+    labour_role: Optional[str] = None
+    attendance_date: str
+    in_time: datetime
+    out_time: Optional[datetime] = None
+    status: str
+    notes: Optional[str] = None
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+

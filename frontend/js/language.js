@@ -1,5 +1,5 @@
 // ==========================================
-// SHARMILA RICE MILL
+// SARAVANAN RICE MILL
 // LANGUAGE TOGGLE (English / Tamil)
 // ==========================================
 //
@@ -18,24 +18,54 @@
 
 const LANG_KEY = "riceMillLang";
 
+function getRiceMillApiBase() {
+    const configured = String(window.RICE_MILL_API_URL || "").replace(/\/$/, "");
+    if (configured) return configured;
+
+    const { protocol, hostname, port, origin } = window.location;
+    if (protocol === "file:" || port === "5500" || port === "5501" || port === "3000" || port === "8080") {
+        const apiHost = hostname || "127.0.0.1";
+        return `http://${apiHost}:8000`;
+    }
+
+    return origin;
+}
+window.getRiceMillApiBase = getRiceMillApiBase;
+
 // Business APIs are scoped to the signed-in account by the backend. Attach
 // the current session token centrally so all existing page requests use it.
 if (!window.__riceMillAuthenticatedFetch) {
     const nativeFetch = window.fetch.bind(window);
+    const localApiPrefixes = [
+        "http://127.0.0.1:8000",
+        "http://localhost:8000",
+        "https://127.0.0.1:8000",
+        "https://localhost:8000"
+    ];
     window.fetch = async function (input, init = {}) {
-        const requestUrl = typeof input === "string" ? input : input?.url;
-        const localApiPrefix = "http://127.0.0.1:8000";
-        const isApiRequest = typeof requestUrl === "string" && requestUrl.startsWith(`${localApiPrefix}/`);
+        let requestUrl = typeof input === "string" ? input : input?.url;
+        if (typeof requestUrl !== "string") return nativeFetch(input, init);
+
+        const apiBase = getRiceMillApiBase();
+        let routedUrl = requestUrl;
+        for (const prefix of localApiPrefixes) {
+            if (requestUrl === prefix || requestUrl.startsWith(`${prefix}/`)) {
+                routedUrl = apiBase + requestUrl.slice(prefix.length);
+                break;
+            }
+        }
+
+        const isApiRequest = routedUrl !== requestUrl
+            || routedUrl.startsWith(`${apiBase}/`)
+            || (routedUrl.startsWith("/") && !routedUrl.startsWith("//"));
         if (!isApiRequest) return nativeFetch(input, init);
 
         const headers = new Headers(init.headers || (input instanceof Request ? input.headers : undefined));
         const token = sessionStorage.getItem("riceMillToken");
-        if (token && !requestUrl.includes("/auth/login") && !requestUrl.includes("/auth/register")) {
+        if (token && !routedUrl.includes("/auth/login") && !routedUrl.includes("/auth/register")) {
             headers.set("Authorization", `Bearer ${token}`);
         }
 
-        const apiBase = (window.RICE_MILL_API_URL || `${location.protocol}//${location.hostname}:8000`).replace(/\/$/, "");
-        const routedUrl = requestUrl.replace(localApiPrefix, apiBase);
         const routedInput = typeof input === "string" ? routedUrl : new Request(routedUrl, input);
         const response = await nativeFetch(routedInput, { ...init, headers });
         if (response.status === 401 && !location.pathname.toLowerCase().endsWith("/login.html") && !location.pathname.toLowerCase().endsWith("/index.html")) {
@@ -68,8 +98,16 @@ const translations = {
     // ---------- Shared: navbar / sidebar / footer ----------
     "nav.dashboard": { en: "🏠 Dashboard", ta: "🏠 டாஷ்போர்டு" },
     "nav.editProfile": { en: "Edit Mill & Profile", ta: "விவரங்களைத் திருத்து" },
+    "nav.backupDb": { en: "Backup Database", ta: "தரவுத்தள காப்புநகல்" },
     "nav.language": { en: "Language", ta: "மொழி" },
     "nav.logout": { en: "Logout", ta: "வெளியேறு" },
+    "settings.backupTitle": { en: "Database Backup & Security", ta: "தரவுத்தள காப்புநகல் & பாதுகாப்பு" },
+    "settings.backupDesc": {
+        en: "Safely download an integrity-checked backup copy of your entire rice mill database (bills, customers, rates, stock) to your computer or USB drive.",
+        ta: "உங்கள் அரிசி ஆலை பில்லிங், வாடிக்கையாளர்கள் மற்றும் இருப்பு தரவை கணினியில் அல்லது USB-ல் பாதுகாப்பாக பதிவிறக்கவும்."
+    },
+    "settings.btnDownloadDb": { en: "Download Database (.db)", ta: "தரவுத்தளத்தை பதிவிறக்கு (.db)" },
+    "settings.btnDownloadZip": { en: "Download All (.zip)", ta: "அனைத்தையும் பதிவிறக்கு (.zip)" },
 
     "menu.title": { en: "MENU", ta: "மெனு" },
     "menu.newBill.title": { en: "New Bill", ta: "புதிய பில்" },
@@ -82,8 +120,43 @@ const translations = {
     "menu.stock.sub": { en: "Manage stock products", ta: "இருப்பை நிர்வகிக்கவும்" },
     "menu.customers.title": { en: "Customers & Pending", ta: "கடன் பாக்கி" },
     "menu.customers.sub": { en: "balance reminders", ta: " பாக்கி நினைவூட்டல்" },
+    "menu.labour.title": { en: "Labour Attendance", ta: "தொழிலாளர் வருகை" },
+    "menu.labour.sub": { en: "Automatic IN time & records", ta: "பணியாளர் வருகை & நேரம்" },
+    "menu.expenses.title": { en: "Expenses & Profit", ta: "செலவு & லாப கணக்கு" },
+    "menu.expenses.sub": { en: "EB, labor & net profit", ta: "மின்சாரம், கூலி & லாபம்" },
     "menu.storageStock.title": { en: "Storage Stock", ta: "தானிய சேமிப்பு இருப்பு" },
     "menu.storageStock.sub": { en: "Paddy & raw material stock", ta: "நெல் மற்றும் மூலப்பொருள் இருப்பு" },
+
+    // ---------- Labour Attendance Translations ----------
+    "labour.pageTitle": { en: "Labour Attendance", ta: "தொழிலாளர் வருகை" },
+    "labour.subtitle": { en: "Automatic device-time check-in and daily wage attendance records • Saravanan Rice Mill", ta: "தானியங்கி சாதன நேர வருகைப் பதிவு மற்றும் தினசரி கூலி கணக்கு" },
+    "labour.btnAddLabour": { en: "Register New Labour / Worker", ta: "➕ புதிய பணியாளர் பதிவு" },
+    "labour.punchCardTitle": { en: "Automatic Labour Check-IN", ta: "தொழிலாளர் நேரடி வருகைப் பதிவு" },
+    "labour.cardAttendanceTitle": { en: "Labour Attendance", ta: "தொழிலாளர் வருகைப் பதிவு" },
+    "labour.lblSearch": { en: "Search Labour", ta: "தொழிலாளர் தேடல்" },
+    "labour.searchPlaceholder": { en: "Search worker name, role, or phone...", ta: "பெயர், பணி அல்லது தொலைபேசி மூலம் தேடு..." },
+    "labour.lblSelectLabour": { en: "Select Registered Labour", ta: "தொழிலாளரைத் தேர்ந்தெடுக்கவும்" },
+    "labour.selectHint": { en: "Select the labour to automatically stamp their IN arrival time.", ta: "வருகை நேரத்தைப் பதிய தொழிலாளரைத் தேர்வு செய்யவும்." },
+    "labour.btnInText": { en: "RECORD IN TIME", ta: "RECORD IN TIME (உள்நுழைவு)" },
+    "labour.btnOutText": { en: "RECORD OUT TIME", ta: "RECORD OUT TIME (வெளியேறுதல்)" },
+    "labour.metricTotalWorkers": { en: "Registered Workers (Total Labour)", ta: "மொத்த தொழிலாளர்கள்" },
+    "labour.metricPresentToday": { en: "Present Today (IN)", ta: "இன்றைய வருகை (IN)" },
+    "labour.metricPendingToday": { en: "Pending Check-in", ta: "வருகை தராதவர்கள்" },
+    "labour.tableTitle": { en: "Today's Attendance Records", ta: "இன்றைய வருகைப் பதிவேடு" },
+    "labour.btnRefresh": { en: "Refresh Records", ta: "புதுப்பி" },
+    "labour.thWorker": { en: "Workers", ta: "பணியாளர்கள்" },
+    "labour.thRole": { en: "Designation / Role", ta: "பணி / பிரிவு" },
+    "labour.thDate": { en: "Date", ta: "தேதி" },
+    "labour.thInTime": { en: "IN Time", ta: "வருகை நேரம்" },
+    "labour.thOutTime": { en: "OUT Time", ta: "வெளியேறும் நேரம்" },
+    "labour.thWage": { en: "Daily Wage (₹)", ta: "தினக்கூலி (₹)" },
+    "labour.thStatus": { en: "Status", ta: "நிலை" },
+    "labour.modalAddTitle": { en: "Register New Labour / Worker", ta: "புதிய தொழிலாளர் பதிவு" },
+    "labour.lblWorkerName": { en: "Worker Name (English) *", ta: "பணியாளர் பெயர் (ஆங்கிலம்) *" },
+    "labour.lblWorkerTamilName": { en: "Worker Name (Tamil)", ta: "பணியாளர் பெயர் (தமிழ்)" },
+    "labour.lblWorkerRole": { en: "Role / Designation", ta: "பணி / பதவி" },
+    "labour.lblWorkerPhone": { en: "Phone Number", ta: "தொலைபேசி எண்" },
+    "labour.lblDailyWage": { en: "Daily Wage (₹)", ta: "தினக்கூலி (₹)" },
 
     "customers.pageTitle": { en: "Customer Pending Balances", ta: "வாடிக்கையாளர்  கடன் பாக்கி" },
     "customers.tagline": { en: "Manage customer contacts, view pending balances, and send WhatsApp payment reminders", ta: "வாடிக்கையாளர் தொடர்புகள், நிலுவைத் தொகையை நிர்வகித்து வாட்ஸ்அப் நினைவூட்டல் அனுப்பவும்" },
@@ -99,10 +172,13 @@ const translations = {
     "customers.th.phone": { en: "Phone Number", ta: "தொலைபேசி எண்" },
     "customers.th.address": { en: "Customer Address Book", ta: "வாடிக்கையாளர் முகவரி" },
     "customers.th.billNo": { en: "Bill No.", ta: "பில் எண்" },
+    "customers.sortLabel": { en: "Order:", ta: "வரிசை:" },
     "customers.th.pending": { en: "Pending Balance (₹)", ta: "நிலுவைத் தொகை (₹)" },
     "customers.th.actions": { en: "Actions ", ta: "செயல் & " },
     "customers.sendWhatsapp": { en: "💬 Send WhatsApp", ta: "💬 வாட்ஸ்அப் அனுப்பு" },
     "customers.modalAddTitle": { en: "Add Customer to Address Book", ta: "புதிய வாடிக்கையாளரைச் சேர்க்கவும்" },
+    "customers.btnExportExcel": { en: "Export Excel", ta: "எக்செல் பதிவிறக்கு" },
+    "customers.btnExportPDF": { en: "Print / PDF", ta: "அச்சிடு / PDF" },
     "customers.modalEditTitle": { en: "Edit Customer Details", ta: "வாடிக்கையாளர் விவரங்களைத் திருத்தவும்" },
     "customers.noPendingMsg": { en: "🎉 Great! No customers currently have pending balances.", ta: "🎉 அற்புதம்! யாருக்கும் கடன் பாக்கி இல்லை." },
     "customers.noCustomersMsg": { en: "No customers found.", ta: "வாடிக்கையாளர்கள் எவரும் காணப்படவில்லை." },
@@ -117,7 +193,7 @@ const translations = {
     "common.rate": { en: "Rate", ta: "கட்டணம்" },
     "common.quantity": { en: "Quantity", ta: "அளவு" },
 
-    "footer.copyright": { en: "© 2026 Sharmila Rice Mill", ta: "© 2026 ஷர்மிளா ரைஸ் மில்" },
+    "footer.copyright": { en: "© 2026 Saravanan Rice Mill", ta: "© 2026 சரவணன் ரைஸ் மில்" },
 
 
     // ---------- Dashboard page ----------
@@ -147,7 +223,7 @@ const translations = {
     "login.regHeading": { en: "🌾 New Rice Mill Registration", ta: "🌾 புதிய ரைஸ் மில் பதிவு" },
     "login.regSub": { en: "Set up your Rice Mill account & billing system", ta: "உங்கள் ரைஸ் மில் கணக்கு மற்றும் பில்லிங் அமைப்பை அமைக்கவும்" },
     "login.millNameLabel": { en: "Rice Mill Name", ta: "ரைஸ் மில் பெயர்" },
-    "login.millNamePlaceholder": { en: "e.g. SHARMILA RICE MILL", ta: "உதாரணம்: ஷர்மிளா ரைஸ் மில்" },
+    "login.millNamePlaceholder": { en: "e.g. SARAVANAN RICE MILL", ta: "உதாரணம்: சரவணன் ரைஸ் மில்" },
     "login.ownerNameLabel": { en: "First Name", ta: "முதல் பெயர்" },
     "login.ownerNamePlaceholder": { en: "e.g. Saravanan", ta: "உதாரணம்: சரவணன்" },
     "login.emailLabel": { en: "Email", ta: "மின்னஞ்சல்" },
@@ -337,6 +413,8 @@ const translations = {
     "billhistory.yearly": { en: "Yearly", ta: "ஆண்டு" },
     "billhistory.selectDate": { en: "Select Date", ta: "தேதியைத் தேர்ந்தெடுக்கவும்" },
     "billhistory.printReport": { en: "🖨️ Print A4 Report", ta: "🖨️ A4 அறிக்கையை அச்சிடு" },
+    "billhistory.btnExportExcel": { en: "📊 Export Excel", ta: "📊 எக்செல் பதிவிறக்கு" },
+    "billhistory.btnDayClosing": { en: "💰 Day-End Closing", ta: "💰 கணக்கு முடிவு (Cash Drawer)" },
     "billhistory.totalBills": { en: "Total Bills", ta: "மொத்த பில்கள்" },
     "billhistory.totalIncome": { en: "Total Income", ta: "மொத்த வருமானம்" },
     "billhistory.th.items": { en: "Items", ta: "பொருட்கள்" },
@@ -832,9 +910,9 @@ function initGlobalStockAlert() {
 // ==========================================
 
 const DEFAULT_MILL_SETTINGS = {
-    millName: "Sharmila Rice Mill",
-    millTamilName: "",
-    ownerName: "",
+    millName: "Saravanan Rice Mill",
+    millTamilName: "சரவணன் ரைஸ் மில்",
+    ownerName: "Saravanan",
     ownerEmail: "",
     ownerPhone: ""
 };
@@ -927,7 +1005,7 @@ function injectMillProfileModal() {
             <div class="modal-content border-0 shadow-lg" style="border-radius: 18px; overflow: hidden;">
                 <div class="modal-header text-white" style="background: linear-gradient(135deg, #15803d, #166534);">
                     <div class="d-flex align-items-center gap-2">
-                        <img src="../image/favicon.svg" width="30" height="30" class="rounded-circle">
+                        <img src="../image/favicon_circle.png" width="30" height="30" class="rounded-circle">
                         <h5 class="modal-title fw-bold mb-0" id="millProfileModalLabel">🌾 Rice Mill Setup & Profile</h5>
                     </div>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -938,7 +1016,7 @@ function injectMillProfileModal() {
                         
                         <div class="mb-3">
                             <label class="form-label fw-bold small">Rice Mill Name / ரைஸ் மில் பெயர் <span class="text-danger">*</span></label>
-                            <input type="text" id="setupMillName" class="form-control" required placeholder="e.g. SHARMILA RICE MILL">
+                            <input type="text" id="setupMillName" class="form-control" required placeholder="e.g. SARAVANAN RICE MILL">
                         </div>
 
                         <div class="mb-3">
@@ -959,6 +1037,27 @@ function injectMillProfileModal() {
                         <div class="mb-3">
                             <label class="form-label fw-bold small">Phone Number / தொலைபேசி எண் <span class="text-danger">*</span></label>
                             <input type="tel" id="setupOwnerPhone" class="form-control" required placeholder="e.g. 9876543210">
+                        </div>
+
+                        <!-- DATABASE BACKUP SECTION -->
+                        <div class="mt-4 pt-3 border-top">
+                            <label class="form-label fw-bold small text-dark d-flex align-items-center gap-1">
+                                <span>💾</span>
+                                <span data-i18n="settings.backupTitle">Database Backup & Security</span>
+                            </label>
+                            <p class="text-muted small mb-3" data-i18n="settings.backupDesc">
+                                Safely download an integrity-checked backup copy of your entire rice mill database (bills, customers, rates, stock) to your computer or USB drive.
+                            </p>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <button type="button" class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1 px-3 py-2 fw-semibold" onclick="triggerDatabaseBackup('db')">
+                                    <span>💾</span>
+                                    <span data-i18n="settings.btnDownloadDb">Download Database (.db)</span>
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1 px-3 py-2" onclick="triggerDatabaseBackup('zip')">
+                                    <span>📦</span>
+                                    <span data-i18n="settings.btnDownloadZip">Download All (.zip)</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
                     <div class="modal-footer bg-light border-0 p-3">
@@ -996,6 +1095,23 @@ function openProfileModal() {
     }
 }
 window.openProfileModal = openProfileModal;
+
+function triggerDatabaseBackup(format = "db") {
+    const token = sessionStorage.getItem("riceMillToken") || localStorage.getItem("riceMillToken");
+    const baseUrl = getRiceMillApiBase();
+    let downloadUrl = `${baseUrl}/settings/backup/download?format=${encodeURIComponent(format)}`;
+    if (token) {
+        downloadUrl += `&token=${encodeURIComponent(token)}`;
+    }
+
+    const a = document.createElement("a");
+    a.href = downloadUrl;
+    a.download = "";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+}
+window.triggerDatabaseBackup = triggerDatabaseBackup;
 
 async function handleSaveMillProfile(event) {
     if (event) event.preventDefault();
@@ -1082,10 +1198,35 @@ function initGlobalTooltips() {
     }
 }
 
+// ==========================================
+// SIDEBAR MENU SCROLL POSITION HANDLING
+// ==========================================
+function initSidebarScrollHandling() {
+    const menuList = document.querySelector(".dashboard-sidebar .menu-list") || document.querySelector(".dashboard-sidebar");
+    if (!menuList) return;
+
+    // Restore saved scroll position so the menu doesn't automatically bounce to the top
+    const savedPos = sessionStorage.getItem("saravanan_menu_scroll");
+    if (savedPos !== null) {
+        menuList.scrollTop = parseInt(savedPos, 10);
+    } else {
+        const activeCard = menuList.querySelector(".menu-card.active");
+        if (activeCard) {
+            activeCard.scrollIntoView({ block: "nearest", behavior: "auto" });
+        }
+    }
+
+    // Save scroll position whenever user scrolls the menu
+    menuList.addEventListener("scroll", function() {
+        sessionStorage.setItem("saravanan_menu_scroll", menuList.scrollTop);
+    }, { passive: true });
+}
+
 // Attach to DOMContentLoaded
 document.addEventListener("DOMContentLoaded", function() {
     applyMillBranding();
     syncMillSettingsFromBackend();
     checkFirstVisitSetup();
     initGlobalTooltips();
+    initSidebarScrollHandling();
 });

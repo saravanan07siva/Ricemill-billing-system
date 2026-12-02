@@ -9,8 +9,8 @@ def seed_database(db: Session, include_demo_data: bool = False):
 
     # 2. Seed Default Mill Settings
     default_settings = {
-        "mill_name": "SHARMILA RICE MILL",
-        "mill_tamil_name": "ஷர்மிளா ரைஸ் மில்",
+        "mill_name": "SARAVANAN RICE MILL",
+        "mill_tamil_name": "சரவணன் ரைஸ் மில்",
         "phone": "9876543210",
         "address": "Main Road, Ariyalur, Tamil Nadu",
         "gst_number": "",

@@ -51,7 +51,7 @@ def get_income_report(
 ):
     start_dt, end_dt = get_date_bounds(period, start_date, end_date)
 
-    query = db.query(models.Bill)
+    query = db.query(models.Bill).filter(models.Bill.payment_status != "Cancelled").filter(models.Bill.payment_status != "Cancelled")
     if start_dt:
         query = query.filter(models.Bill.created_at >= start_dt)
     if end_dt:
@@ -116,7 +116,7 @@ def get_service_sales_report(
 ):
     start_dt, end_dt = get_date_bounds(period)
 
-    bill_query = db.query(models.Bill)
+    bill_query = db.query(models.Bill).filter(models.Bill.payment_status != "Cancelled")
     if start_dt:
         bill_query = bill_query.filter(models.Bill.created_at >= start_dt)
     if end_dt:
@@ -158,7 +158,7 @@ def export_bills_csv(
     end_date: Optional[str] = Query(None),
     db: Session = Depends(get_db)
 ):
-    query = db.query(models.Bill)
+    query = db.query(models.Bill).filter(models.Bill.payment_status != "Cancelled")
     if start_date:
         try:
             s = datetime.strptime(start_date.strip(), "%Y-%m-%d")
@@ -200,4 +200,119 @@ def export_bills_csv(
         content=csv_data,
         media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=ricemill_bills_export.csv"}
+    )
+
+
+@router.get("/closing", response_model=schemas.DailyClosingSummary)
+def get_daily_closing_summary(
+    date: Optional[str] = Query(None, description="Date in YYYY-MM-DD format (defaults to today)"),
+    db: Session = Depends(get_db)
+):
+    if date:
+        try:
+            target_date = datetime.strptime(date.strip(), "%Y-%m-%d")
+        except ValueError:
+            target_date = datetime.now()
+    else:
+        target_date = datetime.now()
+
+    day_start = datetime(target_date.year, target_date.month, target_date.day, 0, 0, 0)
+    day_end = datetime(target_date.year, target_date.month, target_date.day, 23, 59, 59)
+    date_str = day_start.strftime("%Y-%m-%d")
+
+    # Get Mill Settings for header & owner phone
+    mill_settings = {s.key: s.value for s in db.query(models.MillSetting).all()}
+    mill_name = mill_settings.get("mill_name", "SARAVANAN RICE MILL")
+    mill_tamil_name = mill_settings.get("mill_tamil_name", "சரவணன் ரைஸ் மில்")
+    owner_phone = mill_settings.get("owner_phone", "9876543210")
+
+    # All bills created on this date
+    bills_today = db.query(models.Bill).filter(
+        models.Bill.created_at >= day_start,
+        models.Bill.created_at <= day_end
+    ).all()
+
+    active_bills = [b for b in bills_today if b.payment_status != "Cancelled"]
+    cancelled_bills = [b for b in bills_today if b.payment_status == "Cancelled"]
+
+    total_sales = sum(b.total_amount for b in active_bills)
+    new_pending = sum(b.pending_amount for b in active_bills)
+    fully_paid = [b for b in active_bills if b.payment_status == "Paid"]
+    partial = [b for b in active_bills if b.payment_status == "Partial"]
+
+    # All payments recorded on this date (across all bills, including past pending collections)
+    payments_today = db.query(models.Payment).filter(
+        models.Payment.payment_date >= day_start,
+        models.Payment.payment_date <= day_end
+    ).all()
+
+    # Calculate collections
+    cash_total = 0.0
+    online_total = 0.0
+    other_total = 0.0
+    payment_breakdown = {}
+    old_debt_collected = 0.0
+
+    today_bill_ids = {b.id for b in bills_today}
+
+    for p in payments_today:
+        method = (p.payment_method or "Cash").strip()
+        amt = float(p.amount or 0.0)
+        payment_breakdown[method] = round(payment_breakdown.get(method, 0.0) + amt, 2)
+
+        method_lower = method.lower()
+        if "cash" in method_lower or "ரொக்கம்" in method_lower:
+            cash_total += amt
+        elif any(k in method_lower for k in ["upi", "gpay", "phonepe", "bank", "online", "வங்கி"]):
+            online_total += amt
+        else:
+            other_total += amt
+
+        # Check if payment was for a bill created prior to today
+        if p.bill_id not in today_bill_ids:
+            old_debt_collected += amt
+
+    total_collected = cash_total + online_total + other_total
+
+    # Compose WhatsApp Summary text
+    wa_lines = [
+        f"🌾 *{mill_name}* 🌾",
+        f"📅 *நாள் முடிவு கணக்கு அறிக்கை (Day-End Closing)*",
+        f"🗓️ *தேதி:* {date_str}",
+        "------------------------------------",
+        f"💵 *ரொக்கப் பெட்டி (Cash in Drawer):* ₹{cash_total:,.2f}",
+        f"📱 *ஆன்லைன் / GPay / வங்கி:* ₹{online_total:,.2f}",
+        f"💰 *இன்றைய மொத்த வசூல் (Collected):* ₹{total_collected:,.2f}",
+        "------------------------------------",
+        f"🧾 *இன்றைய மொத்த விற்பனை (Sales):* ₹{total_sales:,.2f}",
+        f"📋 *மொத்த பில்கள்:* {len(active_bills)} (முடிந்தது: {len(fully_paid)}, பாக்கி: {len(partial)})",
+        f"⏳ *இன்றைய புதிய கடன் (New Pending):* ₹{new_pending:,.2f}",
+    ]
+    if old_debt_collected > 0.01:
+        wa_lines.append(f"📥 *பழைய கடன் வசூல் (Old Debt Cleared):* ₹{old_debt_collected:,.2f}")
+    if len(cancelled_bills) > 0:
+        wa_lines.append(f"🚫 *ரத்து செய்யப்பட்ட பில்கள்:* {len(cancelled_bills)}")
+
+    wa_lines.append("------------------------------------")
+    wa_lines.append("✨ கணக்கு சரிபார்க்கப்பட்டது / Accounts Verified.")
+    whatsapp_summary = "\n".join(wa_lines)
+
+    return schemas.DailyClosingSummary(
+        date=date_str,
+        mill_name=mill_name,
+        mill_tamil_name=mill_tamil_name,
+        owner_phone=owner_phone,
+        total_bills_count=len(active_bills),
+        fully_paid_bills_count=len(fully_paid),
+        partial_bills_count=len(partial),
+        cancelled_bills_count=len(cancelled_bills),
+        total_sales=round(total_sales, 2),
+        total_collected_today=round(total_collected, 2),
+        cash_in_drawer=round(cash_total, 2),
+        online_collected=round(online_total, 2),
+        other_collected=round(other_total, 2),
+        payment_breakdown=payment_breakdown,
+        new_pending_today=round(new_pending, 2),
+        old_debt_collected_today=round(old_debt_collected, 2),
+        whatsapp_summary_text=whatsapp_summary
     )

@@ -30,7 +30,7 @@
 
     <link
         rel="stylesheet"
-        href="../css/style.css?v=20261015-footer-bottom"
+        href="../css/style.css?v=20261202-logo-size"
     >
 
 
@@ -107,8 +107,18 @@
 
         <div class="d-flex align-items-center">
 
-           
-            
+            <!-- MOBILE MENU BUTTON (TOP LEFT) -->
+            <button
+                class="btn btn-outline-light d-lg-none me-2 nav-hamburger-btn"
+                type="button"
+                data-bs-toggle="offcanvas"
+                data-bs-target="#dashboardSidebar"
+                aria-controls="dashboardSidebar"
+                aria-label="Open navigation menu"
+                title="Open Menu"
+            >
+                ☰
+            </button>
 
             <!-- BRAND -->
             <a
@@ -118,26 +128,14 @@
                 title="Go to Home"
             >
                 <img src="../image/saravanan_logo.jpg" alt="Mill Logo" width="30" height="30" class="nav-brand-logo rounded-circle">
-                <span class="mill-name-brand">SHARMILA RICE MILL</span>
+                <span class="mill-name-brand">SARAVANAN RICE MILL</span>
             </a>
 
         </div>
 
 
-        <!-- RIGHT SIDE: D DASHBOARD BUTTON & PROFILE DROPDOWN -->
-        <div class="d-flex align-items-center gap-2">
-
-            <!-- QUICK DASHBOARD "D" BUTTON -->
-            <a
-                href="dashboard.html"
-                class="nav-btn-d"
-                data-bs-toggle="tooltip"
-                data-bs-placement="bottom"
-                title="Go to Dashboard (D)"
-            >
-                <span></span>
-                <span class="d-letter">D</span>
-            </a>
+        <!-- RIGHT SIDE: PROFILE DROPDOWN -->
+        <div class="d-flex align-items-center gap-2 nav-right-actions">
 
             <!-- PROFILE & SETTINGS DROPDOWN -->
             <div class="dropdown">
@@ -149,7 +147,7 @@
                     aria-expanded="false"
                     title="Account & Settings"
                 >
-                    <img src="../image/saravanan_logo.jpg" alt="Profile" width="10" height="28" class="nav-profile-img rounded-circle">
+                    <img src="../image/saravanan_logo.jpg" alt="Profile" width="38" height="38" class="nav-profile-img rounded-circle">
                 </button>
 
                 <ul class="dropdown-menu dropdown-menu-end shadow-lg p-3 nav-profile-menu" aria-labelledby="navProfileDropdown" style="min-width: 270px;">
@@ -158,7 +156,7 @@
                         <div class="d-flex align-items-center gap-2">
                             <img src="../image/saravanan_logo.jpg" width="36" height="36" class="nav-profile-img rounded-circle flex-shrink-0">
                             <div class="overflow-hidden">
-                                <strong class="d-block text-truncate mill-display-name" style="font-size: 13.5px;">SHARMILA RICE MILL</strong>
+                                <strong class="d-block text-truncate mill-display-name" style="font-size: 13.5px;">SARAVANAN RICE MILL</strong>
                                 <small class="text-muted d-block text-truncate owner-display-name">Owner</small>
                             </div>
                         </div>
@@ -172,6 +170,13 @@
                     <li>
                         <button type="button" class="dropdown-item rounded py-2 d-flex align-items-center gap-2" onclick="openProfileModal()">
                             <span>⚙️</span> <span data-i18n="nav.editProfile">Edit Mill & Profile</span>
+                        </button>
+                    </li>
+
+                    <!-- Backup Database -->
+                    <li>
+                        <button type="button" class="dropdown-item rounded py-2 d-flex align-items-center gap-2" onclick="triggerDatabaseBackup('db')">
+                            <span>💾</span> <span data-i18n="nav.backupDb">Backup Database</span>
                         </button>
                     </li>
 
@@ -222,6 +227,7 @@
             type="button"
             class="btn-close btn-close-white"
             data-bs-dismiss="offcanvas"
+            data-bs-target="#dashboardSidebar"
             aria-label="Close"
         ></button>
 
@@ -229,7 +235,7 @@
 
     <div class="offcanvas-body d-flex flex-column">
 
-    <div class="menu-title">
+    <div class="menu-title d-none d-lg-block">
 
        <h4 data-i18n="menu.title">
                 MENU
@@ -373,6 +379,32 @@
             </div>
 
         </a>
+
+        <!-- LABOUR ATTENDANCE -->
+        <a
+            href="labour.html"
+            class="menu-card"
+        >
+
+            <span class="menu-icon">
+                👷‍♂️
+            </span>
+
+            <div>
+
+                <strong data-i18n="menu.labour.title">
+                    Labour Attendance
+                </strong>
+
+                <small data-i18n="menu.labour.sub">
+                    Automatic IN time &amp; records
+                </small>
+
+            </div>
+
+        </a>
+
+
         
 
 
@@ -522,12 +554,14 @@
                 </div>
 
 
-                <button
-                    type="button"
-                    class="btn btn-dark btn-sm"
-                    onclick="addBillItem()" data-i18n="newbill.addItem">
-                    + Add Item
-                </button>
+                <div>
+                    <button
+                        type="button"
+                        class="btn btn-dark btn-sm"
+                        onclick="addBillItem()" data-i18n="newbill.addItem">
+                        + Add Item
+                    </button>
+                </div>
 
             </div>
 
@@ -865,7 +899,7 @@
          FOOTER
     ================================================== -->
     <footer class="dashboard-footer" data-i18n="footer.copyright">
-        © 2026 Sharmila Rice Mill
+        © 2026 Saravanan Rice Mill
     </footer>
 
 </main>
@@ -896,13 +930,13 @@
      BILLING JS
 ===================================================== -->
 
-<script src="../js/language.js?v=20261015-account-profile-cache"></script>
+<script src="../js/language.js?v=20261125-public-host"></script>
 
 
 <script src="../js/billing.js?v=20261014-tamil-names"></script>
 
 
-<script src="../js/mobile-nav.js?v=20261014-4"></script>
+<script src="../js/mobile-nav.js?v=20261202-close-fix"></script>
 </body>
 
 </html>

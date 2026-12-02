@@ -1,5 +1,5 @@
 // ==========================================
-// SHARMILA RICE MILL
+// SARAVANAN RICE MILL
 // BILL PREVIEW & PRINT
 // ==========================================
 
@@ -8,9 +8,9 @@
 function getMillNameForReceipt() {
     try {
         const settings = JSON.parse(localStorage.getItem("riceMillSettings") || "{}");
-        return settings.millName || "SHARMILA RICE MILL";
+        return settings.millName || "SARAVANAN RICE MILL";
     } catch (error) {
-        return "SHARMILA RICE MILL";
+        return "SARAVANAN RICE MILL";
     }
 }
 
@@ -20,7 +20,10 @@ function getReceiptAuthHeaders() {
 }
 
 function receiptApiUrl(path) {
-    const base = (window.RICE_MILL_API_URL || `${location.protocol}//${location.hostname}:8000`).replace(/\/$/, "");
+    const base = (typeof window.getRiceMillApiBase === "function"
+        ? window.getRiceMillApiBase()
+        : (window.RICE_MILL_API_URL || window.location.origin)
+    ).replace(/\/$/, "");
     return `${base}${path}`;
 }
 
@@ -33,7 +36,7 @@ async function syncReceiptMillSettings() {
 
         const data = await response.json();
         const settings = JSON.parse(localStorage.getItem("riceMillSettings") || "{}");
-        settings.millName = data.mill_name || settings.millName || "SHARMILA RICE MILL";
+        settings.millName = data.mill_name || settings.millName || "SARAVANAN RICE MILL";
         settings.millTamilName = data.mill_tamil_name || "";
         localStorage.setItem("riceMillSettings", JSON.stringify(settings));
     } catch (error) {
@@ -133,7 +136,10 @@ function formatApiBill(data) {
     };
 }
 
+let currentLoadedBill = null;
+
 function renderBillUI(bill) {
+    currentLoadedBill = bill;
     const shopNameEl = document.getElementById("shopName");
     if (shopNameEl) shopNameEl.textContent = getMillNameForReceipt();
     const shopTamilEl = document.getElementById("shopTamilName");
@@ -273,6 +279,74 @@ function printBill() {
     window.print();
 }
 
+function shareBillViaWhatsApp() {
+    if (!currentLoadedBill) {
+        alert("Bill details not loaded yet.");
+        return;
+    }
+
+    const bill = currentLoadedBill;
+    let customerPhone = (bill.customer && bill.customer.phone) || bill.customer_phone || "";
+    if (!customerPhone) {
+        customerPhone = prompt(`Enter customer WhatsApp phone number:`, "");
+        if (!customerPhone) return;
+        customerPhone = customerPhone.trim();
+    }
+
+    let cleanPhone = customerPhone.replace(/[^0-9]/g, "");
+    if (cleanPhone.length === 10) {
+        cleanPhone = "91" + cleanPhone;
+    } else if (cleanPhone.length === 11 && cleanPhone.startsWith("0")) {
+        cleanPhone = "91" + cleanPhone.slice(1);
+    }
+
+    let millSettings = {};
+    try {
+        millSettings = JSON.parse(localStorage.getItem("riceMillSettings") || "{}");
+    } catch (e) {}
+
+    const millName = millSettings.millName || "SARAVANAN RICE MILL";
+    const millTamilName = millSettings.millTamilName || "சரவணன் ரைஸ் மில்";
+    const millPhone = millSettings.ownerPhone || "9876543210";
+    const customerName = (bill.customer && bill.customer.name) || bill.customer_name || "Customer";
+    const billNo = bill.billNumber || bill.bill_number || "—";
+    const billDate = bill.date ? new Date(bill.date).toLocaleDateString("en-IN") : new Date().toLocaleDateString("en-IN");
+    const total = parseFloat(bill.total || bill.total_amount || 0).toFixed(2);
+    const paid = parseFloat(bill.paidAmount || bill.paid_amount || 0).toFixed(2);
+    const pending = parseFloat(bill.pendingAmount || bill.pending_amount || 0).toFixed(2);
+
+    const items = bill.items || [];
+    let itemsText = "";
+    items.forEach((it, idx) => {
+        const name = it.serviceTamil || it.service_name || it.name || `Item ${idx + 1}`;
+        const qty = parseFloat(it.netQty || it.grossQty || it.net_qty || 0).toFixed(1);
+        const rate = parseFloat(it.rate || 0).toFixed(2);
+        const amt = parseFloat(it.amount || 0).toFixed(2);
+        itemsText += `   ${idx + 1}. ${name}: ${qty}Kg × ₹${rate} = ₹${amt}\n`;
+    });
+
+    const header = millTamilName ? `${millName} (${millTamilName})` : millName;
+
+    const message = `🌾 *${header}* 🌾\n`
+        + `📍 Ariyalur, Tamil Nadu | 📞 ${millPhone}\n\n`
+        + `வணக்கம் *${customerName}*,\n`
+        + `தங்களின் பில் ரசீது விவரம்:\n`
+        + `🧾 *பில் எண்:* ${billNo}\n`
+        + `📅 *தேதி:* ${billDate}\n`
+        + (itemsText ? `📦 *பொருட்கள்:*\n${itemsText}` : "")
+        + `--------------------------------\n`
+        + `💵 *மொத்த தொகை:* ₹${total}\n`
+        + `✅ *செலுத்தியது:* ₹${paid}\n`
+        + (parseFloat(pending) > 0.01 ? `⏳ *நிலுவைத் தொகை:* ₹${pending}\n` : `✨ *முழுமையாக செலுத்தப்பட்டது (PAID)*\n`)
+        + `--------------------------------\n`
+        + `நன்றி! மீண்டும் வருக!\n`
+        + `Thank you for choosing ${millName}!`;
+
+    const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+    window.open(waUrl, "_blank");
+}
+window.shareBillViaWhatsApp = shareBillViaWhatsApp;
+
 function goBack() {
     if (document.referrer && document.referrer.includes("bill-history.html")) {
         window.location.href = "bill-history.html";
@@ -281,6 +355,34 @@ function goBack() {
     }
 }
 
+function setReceiptPaperSize(size) {
+    const validSizes = ["58mm", "80mm", "a4"];
+    if (!validSizes.includes(size)) size = "58mm";
+
+    document.body.classList.remove("size-58mm", "size-80mm", "size-a4");
+    document.body.classList.add(`size-${size}`);
+
+    document.querySelectorAll(".paper-btn").forEach(btn => btn.classList.remove("active"));
+    const targetBtnId = size === "58mm" ? "btnSize58" : (size === "80mm" ? "btnSize80" : "btnSizeA4");
+    const activeBtn = document.getElementById(targetBtnId);
+    if (activeBtn) activeBtn.classList.add("active");
+
+    try {
+        localStorage.setItem("preferredReceiptPaperSize", size);
+    } catch (e) {}
+}
+window.setReceiptPaperSize = setReceiptPaperSize;
+
+function initReceiptPaperSize() {
+    try {
+        const saved = localStorage.getItem("preferredReceiptPaperSize") || "58mm";
+        setReceiptPaperSize(saved);
+    } catch (e) {
+        setReceiptPaperSize("58mm");
+    }
+}
+
 window.addEventListener("DOMContentLoaded", () => {
+    initReceiptPaperSize();
     loadAndRenderBill();
 });

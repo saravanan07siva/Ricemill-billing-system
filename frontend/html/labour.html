@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="../image/favicon_circle.png?v=20261015">
+    <title> Labour Attendance - Saravanan Rice Mill</title>
+
+    <!-- BOOTSTRAP 5.3.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- COMMON APP CSS -->
+    <link rel="stylesheet" href="../css/style.css?v=20261202-logo-size">
+
+    <style>
+        .kpi-metric-card {
+            border: 0;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.08);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .kpi-metric-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+        }
+        .kpi-metric-card::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 5px;
+        }
+        .kpi-primary::before { background: #2563eb; }
+        .kpi-success::before { background: #16a34a; }
+        .kpi-warning::before { background: #d97706; }
+
+        .btn-record-in {
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            border: 0;
+            color: white;
+            font-size: 1.05rem;
+            font-weight: 700;
+            padding: 12px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
+            transition: all 0.2s ease;
+        }
+        .btn-record-in:hover {
+            background: linear-gradient(135deg, #15803d, #166534);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(22, 163, 74, 0.4);
+            color: white;
+        }
+        .btn-record-in:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-record-out {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            border: 0;
+            color: white;
+            font-size: 1.05rem;
+            font-weight: 700;
+            padding: 12px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+            transition: all 0.2s ease;
+        }
+        .btn-record-out:hover {
+            background: linear-gradient(135deg, #b91c1c, #991b1b);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(220, 38, 38, 0.4);
+            color: white;
+        }
+        .btn-record-out:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .live-clock-pill {
+            background: #1e293b;
+            color: #38bdf8;
+            font-family: Consolas, monospace;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge-present {
+            background-color: #dcfce7;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        .badge-completed {
+            background-color: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        /* =====================================================
+           A4 PRINT STYLING
+        ===================================================== */
+        #a4PrintSection {
+            display: none;
+        }
+
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                font-size: 12pt;
+            }
+            .navbar, .dashboard-sidebar, .mobile-bottom-nav, .dashboard-footer,
+            #kpiRowTop, #labourAttendanceCard, .btn, .no-print {
+                display: none !important;
+            }
+            main, .dashboard-main {
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+            }
+            #a4PrintSection {
+                display: block !important;
+                padding: 15mm;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            .print-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 15px;
+            }
+            .print-table th, .print-table td {
+                border: 1px solid #000000 !important;
+                padding: 8px 10px;
+                text-align: left;
+                font-size: 11pt;
+            }
+            .print-table th {
+                background-color: #e5e7eb !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                font-weight: bold;
+            }
+            .print-table tfoot td {
+                background-color: #f3f4f6 !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                font-weight: bold;
+                border-top: 2px solid #000000 !important;
+            }
+            .print-header {
+                text-align: center;
+                border-bottom: 2px solid #000;
+                padding-bottom: 12px;
+                margin-bottom: 15px;
+            }
+            .print-signatures {
+                margin-top: 50px;
+                display: flex;
+                justify-content: space-between;
+            }
+            .signature-line {
+                width: 200px;
+                border-top: 1px solid #000;
+                text-align: center;
+                padding-top: 5px;
+                font-weight: bold;
+            }
+        }
+
+        .attendance-table-header,
+        .attendance-table-header tr,
+        .attendance-table-header th {
+            background-color: #000000 !important;
+            color: #ffffff !important;
+            border-color: #222222 !important;
+            font-weight: 600;
+        }
+
+        .attendance-records-card {
+            overflow: hidden;
+        }
+
+        .attendance-table-cover {
+            background-color: #000000;
+            color: #ffffff;
+            padding: 16px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .attendance-table-cover h5,
+        .attendance-table-cover .badge {
+            color: #ffffff;
+        }
+
+        .attendance-table-cover .btn-outline-light {
+            border-color: rgba(255, 255, 255, 0.65);
+            color: #ffffff;
+        }
+
+        .attendance-table-cover .btn-outline-light:hover {
+            background-color: #ffffff;
+            color: #000000;
+            border-color: #ffffff;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- =====================================================
+     NAVBAR
+===================================================== -->
+<nav class="navbar navbar-dark fixed-top no-print">
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <!-- MOBILE MENU BUTTON (TOP LEFT) -->
+            <button
+                class="btn btn-outline-light d-lg-none me-2 nav-hamburger-btn"
+                type="button"
+                data-bs-toggle="offcanvas"
+                data-bs-target="#dashboardSidebar"
+                aria-controls="dashboardSidebar"
+                aria-label="Open navigation menu"
+                title="Open Menu"
+            >
+                ☰
+            </button>
+
+            <!-- BRAND -->
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="dashboard.html" title="Go to Home">
+                <img src="../image/saravanan_logo.jpg" alt="Mill Logo" width="30" height="30" class="nav-brand-logo rounded-circle">
+                <span class="mill-name-brand">SARAVANAN RICE MILL</span>
+            </a>
+        </div>
+
+        <!-- RIGHT SIDE: PROFILE DROPDOWN -->
+        <div class="d-flex align-items-center gap-2 nav-right-actions">
+
+            <!-- PROFILE & SETTINGS DROPDOWN -->
+            <div class="dropdown">
+                <button
+                    class="btn btn-outline-light btn-sm rounded-circle p-1 d-flex align-items-center justify-content-center nav-profile-btn"
+                    type="button"
+                    id="navProfileDropdown"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                    title="Account & Settings"
+                >
+                    <img src="../image/saravanan_logo.jpg" alt="Profile" width="28" height="28" class="nav-profile-img rounded-circle">
+                </button>
+
+                <ul class="dropdown-menu dropdown-menu-end shadow-lg p-3 nav-profile-menu" aria-labelledby="navProfileDropdown" style="min-width: 270px;">
+                    <li class="pb-2 mb-2 border-bottom">
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="../image/saravanan_logo.jpg" width="36" height="36" class="nav-profile-img rounded-circle flex-shrink-0">
+                            <div class="overflow-hidden">
+                                <strong class="d-block text-truncate mill-display-name" style="font-size: 13.5px;">SARAVANAN RICE MILL</strong>
+                                <small class="text-muted d-block text-truncate owner-display-name">Owner</small>
+                            </div>
+                        </div>
+                        <div class="mt-2 text-muted" style="font-size: 11.5px; line-height: 1.4;">
+                            <div class="d-flex align-items-center gap-1 text-truncate"><span>✉️</span> <span class="owner-display-email">owner@gmail.com</span></div>
+                            <div class="d-flex align-items-center gap-1"><span>📞</span> <span class="owner-display-phone">+91 98765 43210</span></div>
+                        </div>
+                    </li>
+                    <li>
+                        <button type="button" class="dropdown-item rounded py-2 d-flex align-items-center gap-2" onclick="openProfileModal()">
+                            <span>⚙️</span> <span data-i18n="nav.editProfile">Edit Mill & Profile</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button type="button" class="dropdown-item rounded py-2 d-flex align-items-center gap-2" onclick="triggerDatabaseBackup('db')">
+                            <span>💾</span> <span data-i18n="nav.backupDb">Backup Database</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button type="button" class="dropdown-item rounded py-2 d-flex align-items-center justify-content-between lang-toggle-btn">
+                            <span class="d-flex align-items-center gap-2"><span>🌐</span> <span data-i18n="nav.language">Language</span></span>
+                            <span class="badge bg-primary lang-badge-text">தமிழ் / EN</span>
+                        </button>
+                    </li>
+                    <li class="dropdown-divider my-2"></li>
+                    <li>
+                        <a href="login.html" class="dropdown-item rounded py-2 text-danger d-flex align-items-center gap-2">
+                            <span>🚪</span> <span data-i18n="nav.logout">Logout</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- =====================================================
+     SIDEBAR
+===================================================== -->
+<aside class="dashboard-sidebar offcanvas-lg offcanvas-start no-print" tabindex="-1" id="dashboardSidebar" aria-labelledby="dashboardSidebarLabel">
+    <div class="offcanvas-header d-lg-none">
+        <h5 class="offcanvas-title text-white" id="dashboardSidebarLabel">Menu</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#dashboardSidebar" aria-label="Close"></button>
+    </div>
+
+    <div class="offcanvas-body d-flex flex-column">
+        <div class="menu-title d-none d-lg-block">
+            <h4 data-i18n="menu.title">MENU</h4>
+        </div>
+
+        <div class="menu-list">
+            <!-- NEW BILL -->
+            <a href="new-bill.html" class="menu-card">
+                <span class="menu-icon">🧾</span>
+                <span>
+                    <strong data-i18n="menu.newBill.title">New Bill</strong>
+                    <small data-i18n="menu.newBill.sub">Create a new bill</small>
+                </span>
+            </a>
+
+            <!-- BILL HISTORY -->
+            <a href="bill-history.html" class="menu-card">
+                <span class="menu-icon">📋</span>
+                <span>
+                    <strong data-i18n="menu.billHistory.title">Bill History</strong>
+                    <small data-i18n="menu.billHistory.sub">View previous bills</small>
+                </span>
+            </a>
+
+            <!-- RATE MANAGEMENT -->
+            <a href="rates.html" class="menu-card">
+                <span class="menu-icon">💰</span>
+                <span>
+                    <strong data-i18n="menu.rates.title">Rate Management</strong>
+                    <small data-i18n="menu.rates.sub">Manage service rates</small>
+                </span>
+            </a>
+
+            <!-- STOCK STORAGE -->
+            <a href="stock.html" class="menu-card">
+                <span class="menu-icon">📦</span>
+                <span>
+                    <strong data-i18n="menu.stock.title">Stock Storage</strong>
+                    <small data-i18n="menu.stock.sub">Manage stock</small>
+                </span>
+            </a>
+
+            <!-- CUSTOMERS & PENDING -->
+            <a href="customers.html" class="menu-card">
+                <span class="menu-icon">👥</span>
+                <span>
+                    <strong data-i18n="menu.customers.title">Customers & Pending</strong>
+                    <small data-i18n="menu.customers.sub">Address book & balances</small>
+                </span>
+            </a>
+
+            <!-- LABOUR ATTENDANCE (ACTIVE) -->
+            <a href="labour.html" class="menu-card active" aria-current="page">
+                <span class="menu-icon">👷‍♂️</span>
+                <span>
+                    <strong data-i18n="menu.labour.title">Labour Attendance</strong>
+                    <small data-i18n="menu.labour.sub">Automatic IN time & records</small>
+                </span>
+            </a>
+        </div>
+    </div>
+</aside>
+
+<!-- =====================================================
+     MAIN CONTENT
+===================================================== -->
+<main class="dashboard-main p-3 p-md-4">
+    <div class="container-fluid p-0">
+
+        <!-- HEADER / TITLE BAR -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-2 border-bottom no-print">
+            <div>
+                <h2 class="fw-bold mb-1 d-flex align-items-center gap-2">
+                    
+                    <span data-i18n="labour.pageTitle">Labour Attendance</span>
+                </h2>
+                
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-dark d-flex align-items-center gap-2 px-3 py-2" onclick="openAddLabourModal()" style="background-color: #000000; border-color: #000000;">
+                    <span>➕</span>
+                    <span data-i18n="labour.btnAddLabour">Register New Labour / Worker</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 1. TOP ROW: REGISTERED WORKERS (TOTAL), PRESENT TODAY (IN), PENDING CHECK-IN -->
+        <div class="row g-3 mb-4" id="kpiRowTop">
+            <!-- 1. Registered Workers (Total Labour) -->
+            <div class="col-12 col-md-4">
+                <div class="card p-3 h-100 kpi-metric-card kpi-primary">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-muted small fw-bold text-uppercase" data-i18n="labour.metricTotalWorkers">
+                                Registered Workers (Total Labour)
+                            </div>
+                            <div class="h2 fw-bold text-primary my-1" id="metricTotalWorkers">0</div>
+                            <div class="small text-muted">All active mill labours</div>
+                        </div>
+                        <div class="fs-1 text-primary opacity-75"></div>           
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Present Today (IN) -->
+            <div class="col-12 col-md-4">
+                <div class="card p-3 h-100 kpi-metric-card kpi-success">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-muted small fw-bold text-uppercase" data-i18n="labour.metricPresentToday">
+                                Present Today (IN)
+                            </div>
+                            <div class="h2 fw-bold text-success my-1" id="metricPresentToday">0</div>
+                            <div class="small text-muted">Checked in for today's shift</div>
+                        </div>
+                        <div class="fs-1 text-success opacity-75"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Pending Check-in -->
+            <div class="col-12 col-md-4">
+                <div class="card p-3 h-100 kpi-metric-card kpi-warning">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-muted small fw-bold text-uppercase" data-i18n="labour.metricPendingToday">
+                                Pending Check-in
+                            </div>
+                            <div class="h2 fw-bold text-warning my-1" id="metricPendingToday">0</div>
+                            <div class="small text-muted">Not yet stamped IN today</div>
+                        </div>
+                        <div class="fs-1 text-warning opacity-75"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. NEXT SECTION: LABOUR ATTENDANCE (SELECT LABOUR, RECORD IN TIME & OUT TIME) -->
+        <div class="card p-4 border-0 shadow-sm rounded-3 mb-4 no-print" id="labourAttendanceCard">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+                <h5 class="fw-bold mb-0 d-flex align-items-center gap-2">
+                    <span>⚡</span>
+                    <span data-i18n="labour.cardAttendanceTitle">Labour Attendance</span>
+                </h5>
+            </div>
+
+            <div class="row g-3 align-items-end">
+                <div class="col-12 col-md-4">
+                    <label for="labourSearchInput" class="form-label fw-bold text-dark mb-1" data-i18n="labour.lblSearch">
+                        Search Labour
+                    </label>
+                    <input
+                        type="search"
+                        class="form-control form-control-lg"
+                        id="labourSearchInput"
+                        placeholder="Search worker name, role, or phone..."
+                        data-i18n-placeholder="labour.searchPlaceholder"
+                        oninput="handleLabourSearch()"
+                    >
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <label for="labourSelect" class="form-label fw-bold text-dark mb-1" data-i18n="labour.lblSelectLabour">
+                        Select Registered Labour
+                    </label>
+                    <select class="form-select form-select-lg" id="labourSelect" onchange="handleLabourSelectionChange()">
+                        <option value="">-- Choose a Labour --</option>
+                    </select>
+                </div>
+
+                <!-- TWO ACTION BUTTONS: RECORD IN TIME & RECORD OUT TIME -->
+                <div class="col-12 col-md-4 d-flex gap-2">
+                    <button type="button" class="btn btn-record-in flex-fill d-flex align-items-center justify-content-center gap-2" id="btnRecordIn" onclick="handlePunchIn()">
+                        <span>🟢</span>
+                        <span data-i18n="labour.btnInText">RECORD IN TIME</span>
+                    </button>
+                    <button type="button" class="btn btn-record-out flex-fill d-flex align-items-center justify-content-center gap-2" id="btnRecordOut" onclick="handlePunchOut()">
+                        <span>🔴</span>
+                        <span data-i18n="labour.btnOutText">RECORD OUT TIME</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- RESULT / NOTIFICATION BANNER -->
+            <div id="punchResultContainer" class="mt-3" style="display: none;"></div>
+        </div>
+
+        <!-- 3. SECTION: TODAY'S ATTENDANCE RECORDS TABLE -->
+        <div class="card border-0 shadow-sm rounded-3 no-print attendance-records-card">
+            <div class="attendance-table-cover">
+                <h5 class="fw-bold mb-0 d-flex align-items-center gap-2">
+                    <span>📋</span>
+                    <span data-i18n="labour.tableTitle">Today's Attendance Records</span>
+                    <span class="badge bg-secondary ms-2" id="attendanceCountBadge">0 records</span>
+                </h5>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-light d-flex align-items-center gap-1" onclick="printA4AttendanceReport()">
+                        <span>🖨️</span>
+                        <span>Print A4 Report</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark attendance-table-header" style="background-color: #000000 !important; color: #ffffff !important;">
+                        <tr style="background-color: #000000 !important; color: #ffffff !important;">
+                            <th style="width: 60px; background-color: #000000 !important; color: #ffffff !important;">No</th>
+                            <th style="background-color: #000000 !important; color: #ffffff !important;" data-i18n="labour.thWorker">Workers</th>
+                            <th style="background-color: #000000 !important; color: #ffffff !important;" data-i18n="labour.thRole">Designation / Role</th>
+                            <th style="background-color: #000000 !important; color: #ffffff !important;" data-i18n="labour.thDate">Date</th>
+                            <th style="background-color: #000000 !important; color: #ffffff !important;" data-i18n="labour.thInTime">IN Time</th>
+                            <th style="background-color: #000000 !important; color: #ffffff !important;" data-i18n="labour.thOutTime">OUT Time</th>
+                            <th style="background-color: #000000 !important; color: #ffffff !important;">Total Duration</th>
+                            <th style="background-color: #000000 !important; color: #ffffff !important;" data-i18n="labour.thWage">Daily Wage (₹)</th>
+                            <th style="background-color: #000000 !important; color: #ffffff !important;" data-i18n="labour.thStatus">Status</th>
+                            <th style="background-color: #000000 !important; color: #ffffff !important;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendanceTableBody">
+                        <tr>
+                            <td colspan="10" class="text-center py-4 text-muted">
+                                <div class="spinner-border spinner-border-sm text-primary me-2"></div> Loading attendance records...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- =====================================================
+             A4 PRINTABLE ATTENDANCE REPORT
+        ===================================================== -->
+        <div id="a4PrintSection">
+            <div class="print-header">
+                <h2 style="font-size: 22pt; font-weight: bold; margin: 0; color: #1e293b;">SARAVANAN RICE MILL</h2>
+                <div style="font-size: 13pt; font-weight: 600; margin-top: 4px;">சரவணன் ரைஸ் மில் • Daily Labour Attendance & Wage Sheet</div>
+                <div style="font-size: 10pt; color: #555; margin-top: 4px;">
+                    Date: <strong id="printReportDate">2026-11-25</strong> | Shift: <strong>General Full Day Shift</strong> | Generated at: <span id="printGeneratedTime">--:-- --</span>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 11pt;">
+                <div>Total Labours Present: <strong id="printPresentCount">0</strong></div>
+                <div>Total Labours Registered: <strong id="printTotalWorkers">0</strong></div>
+                <div>Estimated Total Daily Wage: <strong id="printTotalWages">₹0.00</strong></div>
+            </div>
+
+            <table class="print-table">
+                <thead>
+                    <tr>
+                        <th style="width: 40px; text-align: center;">No</th>
+                        <th>Workers</th>
+                        <th>Role / Designation</th>
+                        <th>IN Time</th>
+                        <th>OUT Time</th>
+                        <th>Hours Worked</th>
+                        <th>Daily Wage (₹)</th>
+                        <th>Status</th>
+                        <th>Worker Signature</th>
+                    </tr>
+                </thead>
+                <tbody id="printTableBody">
+                    <!-- Populated dynamically via JS -->
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="6" style="text-align: right; font-weight: bold;">Total Amount:</td>
+                        <td style="text-align: right; font-weight: bold;" id="printTableTotalAmount">₹0.00</td>
+                        <td colspan="2"></td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <div class="print-signatures">
+                <div class="signature-line">
+                    Supervisor / In-charge
+                </div>
+                <div class="signature-line">
+                    Mill Manager
+                </div>
+                <div class="signature-line">
+                    Proprietor / Owner
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="dashboard-footer mt-auto py-3 text-center text-muted no-print" data-i18n="footer.copyright">
+        © 2026 Saravanan Rice Mill • Labour Management System
+    </footer>
+</main>
+
+<!-- =====================================================
+     MODAL: REGISTER NEW LABOUR
+===================================================== -->
+<div class="modal fade no-print" id="addLabourModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-white">
+                <h5 class="modal-title fw-bold text-dark">➕ <span data-i18n="labour.modalAddTitle">Register New Labour / Worker</span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="addLabourForm" onsubmit="submitNewLabour(event)">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted" data-i18n="labour.lblWorkerName">Worker Name (English) *</label>
+                        <input type="text" class="form-control" id="newLabourName" placeholder="e.g. K. Murugan" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted" data-i18n="labour.lblWorkerTamilName">Worker Name (Tamil)</label>
+                        <input type="text" class="form-control" id="newLabourTamilName" placeholder="e.g. கே. முருகன்">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted" data-i18n="labour.lblWorkerRole">Role / Designation</label>
+                        <select class="form-select" id="newLabourRole">
+                            <option value="General Labour">General Labour (பொது ஆட்கள்)</option>
+                            <option value="Paddy Unloader & Feeder">Paddy Unloader & Feeder (நெல் கொட்டுபவர்)</option>
+                            <option value="Rice Mill Machine Operator">Rice Mill Machine Operator (இயந்திர ஆபரேட்டர்)</option>
+                            <option value="Dryer & Boiler Operator">Dryer & Boiler Operator (பாய்லர் ஆபரேட்டர்)</option>
+                            <option value="Bag Packer & Stitching">Bag Packer & Stitching (மூட்டை தைப்பவர்)</option>
+                        </select>
+                    </div>
+
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label small text-muted" data-i18n="labour.lblWorkerPhone">Phone Number</label>
+                            <input type="tel" class="form-control" id="newLabourPhone" placeholder="98765 43210">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small text-muted" data-i18n="labour.lblDailyWage">Daily Wage (₹)</label>
+                            <input type="number" step="10" min="0" class="form-control" id="newLabourWage" value="500.0">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-dark fw-bold" id="btnSaveNewLabour" style="background-color: #000000 !important; border-color: #000000 !important;">Save Worker</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- =====================================================
+     SCRIPTS
+===================================================== -->
+<!-- BOOTSTRAP JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- LANGUAGE TOGGLE -->
+<script src="../js/language.js?v=20261202-labour-row"></script>
+
+<!-- LABOUR JS -->
+<script src="../js/labour.js?v=20261202-print-total"></script>
+
+<!-- MOBILE NAVIGATION -->
+<script src="../js/mobile-nav.js?v=20261202-close-fix"></script>
+
+</body>
+</html>

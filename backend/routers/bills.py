@@ -287,6 +287,112 @@ def update_bill(
         bill.notes = bill_in.notes
     if bill_in.payment_method is not None:
         bill.payment_method = bill_in.payment_method
+    if bill_in.transaction_id is not None:
+        bill.transaction_id = bill_in.transaction_id.strip() if bill_in.transaction_id else None
+
+    if bill_in.paid_amount is not None:
+        bill.paid_amount = round(bill_in.paid_amount, 2)
+        bill.pending_amount = max(0.0, round(bill.total_amount - bill.paid_amount, 2))
+        if bill.pending_amount <= 0.01:
+            bill.payment_status = "Paid"
+        elif bill.paid_amount > 0:
+            bill.payment_status = "Partial"
+        else:
+            bill.payment_status = "Pending"
+
+    if bill_in.payment_status is not None:
+        bill.payment_status = bill_in.payment_status
+        if bill.payment_status == "Cancelled":
+            bill.pending_amount = 0.0
+
+    bill.updated_at = datetime.utcnow()
+    db.commit()
+    db.refresh(bill)
+    return bill
+
+
+def restore_stock_for_cancelled_bill(bill: models.Bill, db: Session, action: str = "cancellation"):
+    """
+    Restores deducted inventory items when a bill is cancelled or deleted.
+    Logs BILL_CANCEL_RESTORE transaction for each restored item.
+    """
+    stock_deductions = db.query(models.StockTransaction).filter(
+        models.StockTransaction.reference_id == bill.bill_number,
+        models.StockTransaction.transaction_type == "BILL_DEDUCTION"
+    ).all()
+
+    # Prevent duplicate restoration
+    already_restored = db.query(models.StockTransaction).filter(
+        models.StockTransaction.reference_id == bill.bill_number,
+        models.StockTransaction.transaction_type == "BILL_CANCEL_RESTORE"
+    ).count()
+
+    if already_restored == 0 and stock_deductions:
+        for tx in stock_deductions:
+            stock_item = db.query(models.StockItem).filter(models.StockItem.id == tx.stock_id).first()
+            if stock_item:
+                stock_item.quantity += tx.quantity
+                db.add(models.StockTransaction(
+                    stock_id=stock_item.id,
+                    transaction_type="BILL_CANCEL_RESTORE",
+                    quantity=tx.quantity,
+                    balance_after=stock_item.quantity,
+                    reference_id=bill.bill_number,
+                    notes=f"Stock restored due to {action} of bill {bill.bill_number}"
+                ))
+
+
+@router.post("/{bill_id}/cancel", response_model=schemas.BillDetailOut)
+def cancel_bill(
+    bill_id: int,
+    cancel_in: Optional[schemas.BillCancelRequest] = None,
+    db: Session = Depends(get_db)
+):
+    bill = db.query(models.Bill).filter(models.Bill.id == bill_id).first()
+    if not bill:
+        raise HTTPException(status_code=404, detail="Bill not found")
+
+    if bill.payment_status == "Cancelled":
+        raise HTTPException(status_code=400, detail="Bill is already cancelled")
+
+    bill.payment_status = "Cancelled"
+    bill.pending_amount = 0.0
+
+    reason_str = cancel_in.reason.strip() if cancel_in and cancel_in.reason else "Cancelled by operator"
+    existing_notes = bill.notes or ""
+    bill.notes = f"{existing_notes} [CANCELLED {datetime.now().strftime('%Y-%m-%d %H:%M')}: {reason_str}]".strip()
+
+    # Restore inventory deducted for this bill
+    restore_stock_for_cancelled_bill(bill, db, action="cancellation")
+
+    bill.updated_at = datetime.utcnow()
+    db.commit()
+    db.refresh(bill)
+    return bill
+
+
+@router.post("/number/{bill_number}/cancel", response_model=schemas.BillDetailOut)
+def cancel_bill_by_number(
+    bill_number: str,
+    cancel_in: Optional[schemas.BillCancelRequest] = None,
+    db: Session = Depends(get_db)
+):
+    bill = db.query(models.Bill).filter(models.Bill.bill_number == bill_number).first()
+    if not bill:
+        raise HTTPException(status_code=404, detail="Bill not found")
+
+    if bill.payment_status == "Cancelled":
+        raise HTTPException(status_code=400, detail="Bill is already cancelled")
+
+    bill.payment_status = "Cancelled"
+    bill.pending_amount = 0.0
+
+    reason_str = cancel_in.reason.strip() if cancel_in and cancel_in.reason else "Cancelled by operator"
+    existing_notes = bill.notes or ""
+    bill.notes = f"{existing_notes} [CANCELLED {datetime.now().strftime('%Y-%m-%d %H:%M')}: {reason_str}]".strip()
+
+    # Restore inventory deducted for this bill
+    restore_stock_for_cancelled_bill(bill, db, action="cancellation")
 
     bill.updated_at = datetime.utcnow()
     db.commit()
@@ -299,6 +405,9 @@ def delete_bill(bill_id: int, db: Session = Depends(get_db)):
     bill = db.query(models.Bill).filter(models.Bill.id == bill_id).first()
     if not bill:
         raise HTTPException(status_code=404, detail="Bill not found")
+
+    # Restore inventory deducted for this bill before deletion
+    restore_stock_for_cancelled_bill(bill, db, action="deletion")
 
     db.delete(bill)
     db.commit()

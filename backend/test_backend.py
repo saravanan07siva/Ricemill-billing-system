@@ -1,5 +1,6 @@
 import sys
 import os
+from datetime import datetime
 
 # Add current directory to path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -11,13 +12,13 @@ client = TestClient(app)
 
 def test_full_backend():
     print("==========================================")
-    print("STARTING FULL SHARMILA RICE MILL BACKEND TESTS")
+    print("STARTING FULL SARAVANAN RICE MILL BACKEND TESTS")
     print("==========================================")
 
     # 1. Root & Health
-    r = client.get("/")
-    assert r.status_code == 200, f"Root failed: {r.text}"
-    print("[PASS] 1. Root endpoint: OK", r.json()["message"])
+    r = client.get("/", follow_redirects=False)
+    assert r.status_code in (200, 307), f"Root failed: {r.status_code}"
+    print("[PASS] 1. Root endpoint: OK (redirects to index)")
 
     r = client.get("/health")
     assert r.status_code == 200, f"Health check failed: {r.text}"
@@ -32,6 +33,7 @@ def test_full_backend():
     assert r.status_code == 200, f"Login failed: {r.text}"
     token_data = r.json()
     token = token_data["access_token"]
+    client.headers = {"Authorization": f"Bearer {token}"}
     assert token_data["username"] == "admin"
     print("[PASS] 4. Auth login with admin/1234: OK, token received")
 
@@ -111,8 +113,9 @@ def test_full_backend():
     print(f"[PASS] 11. Stock listing: OK, found {len(stock_items)} items")
 
     # Create stock item
+    test_stock_name = f"Test Samba Rice {int(time.time())}"
     r = client.post("/stock", json={
-        "name": "Test Samba Rice",
+        "name": test_stock_name,
         "tamil_name": "Samba Rice Tamil",
         "quantity": 100.0,
         "unit": "Kg",
@@ -252,6 +255,15 @@ def test_full_backend():
     assert "Bill Number" in r.text
     print("[PASS] 25. Reports CSV export: OK")
 
+    # 8.1 Daily Closing Summary Report
+    r_closing = client.get("/reports/closing")
+    assert r_closing.status_code == 200
+    closing_data = r_closing.json()
+    assert "cash_in_drawer" in closing_data
+    assert "total_collected_today" in closing_data
+    assert "whatsapp_summary_text" in closing_data
+    print(f"[PASS] 25.1. Daily Closing & Cash Drawer summary: OK (Cash=Rs.{closing_data['cash_in_drawer']}, Total=Rs.{closing_data['total_collected_today']})")
+
     # 9. Settings
     r = client.get("/settings")
     assert r.status_code == 200
@@ -259,7 +271,7 @@ def test_full_backend():
     assert "mill_name" in settings
     print(f"[PASS] 26. Settings retrieved: OK (mill_name='{settings.get('mill_name')}')")
 
-    r = client.put("/settings/mill_name", json={"value": "SHARMILA RICE MILL"})
+    r = client.put("/settings/mill_name", json={"value": "SARAVANAN RICE MILL"})
     assert r.status_code == 200
     print("[PASS] 27. Settings updated: OK")
 
@@ -270,6 +282,149 @@ def test_full_backend():
     assert wa_res["status"] == "success"
     assert "https://wa.me/917845079109" in wa_res["whatsapp_url"]
     print(f"[PASS] 28. Stock WhatsApp alert: OK (wa_url generated)")
+
+    # 10.1 Database Backup Test
+    r_backup = client.get("/settings/backup/download")
+    assert r_backup.status_code == 200
+    assert len(r_backup.content) > 1000
+    print(f"[PASS] 28.1. Database 1-click backup: OK ({len(r_backup.content)} bytes)")
+
+    # 10.2 Stock Auto-Restoration on Bill Cancel Test
+    import time
+    cancel_ts = int(time.time())
+    test_stock_ponni = f"Ponni Rice Test {cancel_ts}"
+    r_stock_test = client.post("/stock", json={
+        "name": test_stock_ponni,
+        "tamil_name": "பொன்னி அரிசி டெஸ்ட்",
+        "quantity": 50.0,
+        "unit": "Kg",
+        "rate": 60.0,
+        "minimumStock": 5.0
+    })
+    assert r_stock_test.status_code == 200, f"Create test stock failed: {r_stock_test.text}"
+    temp_stock_id = r_stock_test.json()["id"]
+
+    # Create bill that deducts 15 Kg
+    r_cancel_bill = client.post("/bills", json={
+        "customer_name": "Murugan Test",
+        "customer_phone": "9443312345",
+        "total_amount": 900.0,
+        "paid_amount": 900.0,
+        "pending_amount": 0.0,
+        "payment_method": "Cash",
+        "deduct_stock": True,
+        "items": [{
+            "service_id": svc_id,
+            "service_name": test_stock_ponni,
+            "tamil_name": "பொன்னி அரிசி டெஸ்ட்",
+            "gross_qty": 15.0,
+            "deduction": 0.0,
+            "net_qty": 15.0,
+            "unit": "Kg",
+            "rate": 60.0,
+            "amount": 900.0
+        }]
+    })
+    assert r_cancel_bill.status_code == 200, f"Create cancel bill failed: {r_cancel_bill.text}"
+    cancel_bill_data = r_cancel_bill.json()
+    cancel_bill_id = cancel_bill_data["bill_id"]
+
+    # Check stock was deducted from 50.0 to 35.0
+    r_stock_chk = client.get(f"/stock/{temp_stock_id}")
+    assert r_stock_chk.status_code == 200
+    assert r_stock_chk.json()["quantity"] == 35.0, f"Expected 35.0, got {r_stock_chk.json()['quantity']}"
+
+    # Cancel the bill
+    r_cancelled = client.post(f"/bills/{cancel_bill_id}/cancel", json={
+        "reason": "Test operator cancellation"
+    })
+    assert r_cancelled.status_code == 200, f"Cancel bill failed: {r_cancelled.text}"
+    assert r_cancelled.json()["payment_status"] == "Cancelled"
+
+    # Check stock was restored from 35.0 back to 50.0
+    r_stock_restored = client.get(f"/stock/{temp_stock_id}")
+    assert r_stock_restored.status_code == 200
+    assert r_stock_restored.json()["quantity"] == 50.0, f"Expected 50.0, got {r_stock_restored.json()['quantity']}"
+
+    # Verify Stock Transactions audit log
+    r_txs = client.get(f"/stock/{temp_stock_id}/transactions")
+    assert r_txs.status_code == 200
+    tx_types = [t["transaction_type"] for t in r_txs.json()]
+    assert "BILL_DEDUCTION" in tx_types
+    assert "BILL_CANCEL_RESTORE" in tx_types
+    print(f"[PASS] 28.2. Stock auto-restoration on bill cancel: OK (restored 15.0 Kg -> 50.0 Kg, audited)")
+
+    # 10.3 Automatic Labour IN Time Test
+    # A. Get registered labours
+    r_workers = client.get("/labour/workers")
+    assert r_workers.status_code == 200
+    workers = r_workers.json()
+    assert len(workers) >= 1
+    test_labour = workers[0]
+    test_labour_id = test_labour["id"]
+
+    # B. Attempt IN without labour_id -> must fail
+    r_no_labour = client.post("/labour/attendance/in", json={"labour_id": 0})
+    assert r_no_labour.status_code == 400
+
+    # Clean any prior today test record for test_labour to make test idempotent
+    from database import SessionLocal
+    import models as m
+    s_clean = SessionLocal()
+    today_clean_str = datetime.now().strftime("%Y-%m-%d")
+    s_clean.query(m.LabourAttendance).filter(
+        m.LabourAttendance.labour_id == test_labour_id,
+        m.LabourAttendance.attendance_date == today_clean_str
+    ).delete()
+    s_clean.commit()
+    s_clean.close()
+
+    # C. Record Automatic IN Time
+    r_in = client.post("/labour/attendance/in", json={
+        "labour_id": test_labour_id,
+        "device_timestamp": datetime.now().isoformat()
+    })
+    assert r_in.status_code == 200, f"Labour IN punch failed: {r_in.text}"
+    att_data = r_in.json()
+    assert att_data["labour_name"] == test_labour["name"]
+    assert att_data["status"] == "Present"
+    assert att_data["in_time"] is not None
+
+    # D. Duplicate IN check -> must reject with exact message
+    r_dup_in = client.post("/labour/attendance/in", json={
+        "labour_id": test_labour_id,
+        "device_timestamp": datetime.now().isoformat()
+    })
+    assert r_dup_in.status_code == 400
+    assert r_dup_in.json()["detail"] == "Labour has already checked in today."
+
+    # E. Verify in Today's Attendance list
+    r_today_att = client.get("/labour/attendance/today")
+    assert r_today_att.status_code == 200
+    today_list = r_today_att.json()
+    assert any(a["labour_id"] == test_labour_id for a in today_list)
+
+    # F. Record Automatic OUT Time
+    r_out = client.post("/labour/attendance/out", json={
+        "labour_id": test_labour_id,
+        "device_timestamp": datetime.now().isoformat()
+    })
+    assert r_out.status_code == 200, f"Labour OUT punch failed: {r_out.text}"
+    out_data = r_out.json()
+    assert out_data["out_time"] is not None
+    assert out_data["status"] == "Completed"
+
+    # G. Duplicate OUT check -> must reject
+    r_dup_out = client.post("/labour/attendance/out", json={
+        "labour_id": test_labour_id
+    })
+    assert r_dup_out.status_code == 400
+    assert r_dup_out.json()["detail"] == "Labour has already checked out today."
+    print(f"[PASS] 28.3. Automatic Labour IN & OUT Time: OK ({test_labour['name']} IN & OUT recorded)")
+
+    # Clean up cancel test bill and stock
+    client.delete(f"/bills/{cancel_bill_id}")
+    client.delete(f"/stock/{temp_stock_id}")
 
     # 11. Clean up test records
     client.delete(f"/bills/{bill_id}")

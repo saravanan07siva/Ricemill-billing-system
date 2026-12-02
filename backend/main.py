@@ -3,6 +3,7 @@ from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
+from typing import Optional
 import os
 
 from database import engine, Base, SessionLocal, run_migrations
@@ -16,7 +17,8 @@ from routers import (
     bills,
     dashboard,
     reports,
-    settings
+    settings,
+    labour
 )
 
 
@@ -38,11 +40,16 @@ async def lifespan(app: FastAPI):
     yield
 
 
+IS_PRODUCTION = os.getenv("RICE_MILL_ENV", "").lower() in ("production", "prod")
+
 app = FastAPI(
-    title="SHARMILA RICE MILL API",
-    description="Full Backend API for Sharmila Rice Mill - Billing, Stock, Customers, Services, Reports, and Dashboard",
+    title="SARAVANAN RICE MILL API",
+    description="Full Backend API for Saravanan Rice Mill - Billing, Stock, Customers, Services, Reports, and Dashboard",
     version="2.0.0",
-    lifespan=lifespan
+    lifespan=lifespan,
+    docs_url=None if IS_PRODUCTION else "/docs",
+    redoc_url=None if IS_PRODUCTION else "/redoc",
+    openapi_url=None if IS_PRODUCTION else "/openapi.json",
 )
 
 # CORS Configuration. Set RICE_MILL_ALLOWED_ORIGINS to a comma-separated list
@@ -57,7 +64,16 @@ allowed_origins = [
     origin.strip()
     for origin in os.getenv("RICE_MILL_ALLOWED_ORIGINS", "").split(",")
     if origin.strip()
-] or DEFAULT_ALLOWED_ORIGINS
+] or list(DEFAULT_ALLOWED_ORIGINS)
+
+for env_origin in (
+    os.getenv("RENDER_EXTERNAL_URL", "").strip().rstrip("/"),
+    f"https://{os.getenv('RAILWAY_PUBLIC_DOMAIN', '').strip()}"
+    if os.getenv("RAILWAY_PUBLIC_DOMAIN", "").strip()
+    else "",
+):
+    if env_origin and env_origin not in allowed_origins:
+        allowed_origins.append(env_origin)
 
 app.add_middleware(
     CORSMiddleware,
@@ -76,6 +92,7 @@ app.include_router(bills.router)
 app.include_router(dashboard.router)
 app.include_router(reports.router)
 app.include_router(settings.router)
+app.include_router(labour.router)
 app.mount(
     "/frontend",
     StaticFiles(directory=os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend"))),
@@ -96,6 +113,22 @@ def health_check():
     }
 
 
+@app.get("/backup/download")
+def root_backup_download(format: str = "db", token: Optional[str] = None):
+    url = f"/settings/backup/download?format={format}"
+    if token:
+        url += f"&token={token}"
+    return RedirectResponse(url=url)
+
+
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    port = int(os.getenv("PORT", "8000"))
+    uvicorn.run(
+        "main:app",
+        host="0.0.0.0",
+        port=port,
+        reload=not IS_PRODUCTION,
+        proxy_headers=True,
+        forwarded_allow_ips="*" if IS_PRODUCTION else "127.0.0.1",
+    )

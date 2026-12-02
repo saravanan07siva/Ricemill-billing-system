@@ -1,5 +1,5 @@
 /* =========================================================
-   SHARMILA RICE MILL
+   SARAVANAN RICE MILL
    BILL HISTORY & INCOME
    ========================================================= */
 
@@ -2223,14 +2223,20 @@ function displayReportTable(
                 );
 
 
+            const isCancelled = (bill.paymentStatus || bill.payment_status) === "Cancelled";
+            const bNum = getBillNumber(bill) || "";
+            const billNumDisplay = isCancelled
+                ? `<span class="text-decoration-line-through text-muted">${escapeHTML(bNum)}</span> <span class="badge bg-danger small ms-1">CANCELLED</span>`
+                : `<strong class="text-primary">${escapeHTML(bNum)}</strong>`;
+
+            const pendingDisplay = isCancelled
+                ? `<span class="text-muted">₹0.00</span>`
+                : (pending > 0.01 ? `<strong class="text-danger">₹${pending.toFixed(2)}</strong>` : `<span class="text-success">₹0.00</span>`);
+
             row.innerHTML = `
 
                 <td>
-                    ${escapeHTML(
-                        getBillNumber(
-                            bill
-                        )
-                    )}
+                    ${billNumDisplay}
                 </td>
 
                 <td>
@@ -2268,7 +2274,7 @@ function displayReportTable(
                 </td>
 
                 <td>
-                    ₹${pending.toFixed(2)}
+                    ${pendingDisplay}
                 </td>
 
             `;
@@ -2658,7 +2664,7 @@ function createIncomeChart(
 
 function printA4Report() {
 
-    const accountMillName = getMillSettings().millName || "SHARMILA RICE MILL";
+    const accountMillName = getMillSettings().millName || "SARAVANAN RICE MILL";
 
     const reportType =
         document.getElementById(
@@ -3052,12 +3058,36 @@ function printA4Report() {
 
                 </tbody>
 
+                <tfoot>
+
+                    <tr style="background: #eeeeee; font-weight: bold;">
+
+                        <td colspan="4" style="text-align: right;">
+                            Total Amount:
+                        </td>
+
+                        <td>
+                            ₹${totalIncome.toFixed(2)}
+                        </td>
+
+                        <td>
+                            ₹${totalPaid.toFixed(2)}
+                        </td>
+
+                        <td>
+                            ₹${totalPending.toFixed(2)}
+                        </td>
+
+                    </tr>
+
+                </tfoot>
+
             </table>
 
 
             <div class="footer">
 
-                © 2026 Sharmila Rice Mill
+                © 2026 Saravanan Rice Mill
 
             </div>
 
@@ -3302,3 +3332,640 @@ async function printBillReceipt(billNumber) {
     }
 }
 window.printBillReceipt = printBillReceipt;
+
+
+/* =========================================================
+   EXPORT GENERATED REPORT TO EXCEL
+========================================================= */
+
+function exportReportToExcel() {
+    const reportType = document.getElementById("reportType");
+    const reportDate = document.getElementById("reportDate");
+    const type = reportType ? reportType.value : "monthly";
+    let selectedDate = reportDate ? reportDate.value : "";
+    if (!selectedDate) {
+        selectedDate = new Date().toISOString().split("T")[0];
+    }
+
+    const bills = getReportData(type, selectedDate);
+    if (!bills || bills.length === 0) {
+        alert("No bills found for the selected period to export.");
+        return;
+    }
+
+    const millName = "SARAVANAN RICE MILL";
+    const now = new Date();
+    const dateStr = now.toLocaleDateString("en-IN");
+    const timeStr = now.toLocaleTimeString("en-IN");
+
+    let csv = "\uFEFF"; // Byte Order Mark for Excel UTF-8 support
+    csv += `"${millName} - INCOME REPORT"\n`;
+    csv += `"Report Period:","${type.toUpperCase()}"\n`;
+    csv += `"Selected Date:","${selectedDate}"\n`;
+    csv += `"Generated On:","${dateStr} ${timeStr}"\n`;
+    csv += `"Total Bills:","${bills.length}"\n\n`;
+
+    // Table Headers
+    csv += `"S.No","Bill Number","Date & Time","Customer Name","Phone","Items Count","Total Amount (Rs.)","Paid Amount (Rs.)","Pending Amount (Rs.)","Payment Status"\n`;
+
+    let totalIncome = 0;
+    let totalPaid = 0;
+    let totalPending = 0;
+
+    bills.forEach((bill, idx) => {
+        const sno = idx + 1;
+        const bNo = (getBillNumber(bill) || "—").replace(/"/g, '""');
+        const bDate = (formatDateTime(getBillDateValue(bill)) || "—").replace(/"/g, '""');
+        const custName = (getBillCustomer(bill) || "Cash Customer").replace(/"/g, '""');
+        const custPhone = ((bill.customer && bill.customer.phone) || bill.customer_phone || "—").replace(/"/g, '""');
+        const itemsCount = (bill.items || []).length;
+        const total = getBillTotal(bill);
+        const paid = getBillPaid(bill);
+        const pending = getBillPending(bill);
+        const status = (bill.paymentStatus || (pending > 0.01 ? "Pending" : "Paid")).replace(/"/g, '""');
+
+        totalIncome += total;
+        totalPaid += paid;
+        totalPending += pending;
+
+        csv += `"${sno}","${bNo}","${bDate}","${custName}","${custPhone}","${itemsCount}","${total.toFixed(2)}","${paid.toFixed(2)}","${pending.toFixed(2)}","${status}"\n`;
+    });
+
+    // Summary Row
+    csv += `\n"TOTAL","","","","","${bills.length} Bills","${totalIncome.toFixed(2)}","${totalPaid.toFixed(2)}","${totalPending.toFixed(2)}",""\n`;
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `saravanan_rice_mill_income_report_${type}_${selectedDate}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+window.exportReportToExcel = exportReportToExcel;
+
+
+/* =========================================================
+   EXPORT ALL BILLS TO EXCEL
+========================================================= */
+
+function exportAllBillsToExcel() {
+    const bills = getBills();
+    if (!bills || bills.length === 0) {
+        alert("No bill records found in history to export.");
+        return;
+    }
+
+    const millName = "SARAVANAN RICE MILL";
+    const now = new Date();
+    const dateStr = now.toLocaleDateString("en-IN");
+    const timeStr = now.toLocaleTimeString("en-IN");
+
+    let csv = "\uFEFF"; // Byte Order Mark for Excel UTF-8 support
+    csv += `"${millName} - COMPLETE BILLS REGISTER"\n`;
+    csv += `"Generated On:","${dateStr} ${timeStr}"\n`;
+    csv += `"Total Records:","${bills.length}"\n\n`;
+
+    // Table Headers
+    csv += `"S.No","Bill Number","Date & Time","Customer Name","Phone","Payment Method","Items Count","Total Amount (Rs.)","Paid Amount (Rs.)","Pending Amount (Rs.)","Status"\n`;
+
+    let totalIncome = 0;
+    let totalPaid = 0;
+    let totalPending = 0;
+
+    bills.forEach((bill, idx) => {
+        const sno = idx + 1;
+        const bNo = (getBillNumber(bill) || "—").replace(/"/g, '""');
+        const bDate = (formatDateTime(getBillDateValue(bill)) || "—").replace(/"/g, '""');
+        const custName = (getBillCustomer(bill) || "Cash Customer").replace(/"/g, '""');
+        const custPhone = ((bill.customer && bill.customer.phone) || bill.customer_phone || "—").replace(/"/g, '""');
+        const method = (bill.paymentMethod || "Cash").replace(/"/g, '""');
+        const itemsCount = (bill.items || []).length;
+        const total = getBillTotal(bill);
+        const paid = getBillPaid(bill);
+        const pending = getBillPending(bill);
+        const status = (bill.paymentStatus || (pending > 0.01 ? "Pending" : "Paid")).replace(/"/g, '""');
+
+        totalIncome += total;
+        totalPaid += paid;
+        totalPending += pending;
+
+        csv += `"${sno}","${bNo}","${bDate}","${custName}","${custPhone}","${method}","${itemsCount}","${total.toFixed(2)}","${paid.toFixed(2)}","${pending.toFixed(2)}","${status}"\n`;
+    });
+
+    // Summary Row
+    csv += `\n"TOTAL","","","","","","${bills.length} Bills","${totalIncome.toFixed(2)}","${totalPaid.toFixed(2)}","${totalPending.toFixed(2)}",""\n`;
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `saravanan_rice_mill_all_bills_${now.toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+window.exportAllBillsToExcel = exportAllBillsToExcel;
+
+
+/* =========================================================
+   CANCEL / VOID BILL & EDIT BILL SUPPORT
+========================================================= */
+
+let currentEditingBillTotal = 0;
+
+async function openEditBillModal(billNumber) {
+    try {
+        const bills = getBills();
+        let bill = bills.find(b => (b.billNumber || b.bill_number) === billNumber);
+
+        if (!bill || !bill.items || bill.items.length === 0) {
+            try {
+                const res = await fetch(`http://127.0.0.1:8000/bills/number/${encodeURIComponent(billNumber)}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    bill = {
+                        id: data.id,
+                        billNumber: data.bill_number,
+                        customerName: data.customer_name || "",
+                        customer: {
+                            name: data.customer_name || "",
+                            phone: data.customer_phone || "",
+                            address: data.customer_address || ""
+                        },
+                        total: data.total_amount,
+                        paidAmount: data.paid_amount,
+                        pendingAmount: data.pending_amount,
+                        paymentMethod: data.payment_method || "Cash",
+                        paymentStatus: data.payment_status || "Paid",
+                        transactionId: data.transaction_id || "",
+                        notes: data.notes || ""
+                    };
+                }
+            } catch (e) {
+                console.warn("Could not fetch bill from API:", e);
+            }
+        }
+
+        if (!bill) {
+            alert(`Bill ${billNumber} details could not be found.`);
+            return;
+        }
+
+        const total = getBillTotal(bill);
+        const paid = getBillPaid(bill);
+        const pending = getBillPending(bill);
+        currentEditingBillTotal = total;
+
+        document.getElementById("editBillId").value = bill.id || "";
+        document.getElementById("editBillNumberHidden").value = billNumber;
+        document.getElementById("editBillNumberDisplay").textContent = billNumber;
+        document.getElementById("editBillTotalDisplay").textContent = `₹${total.toFixed(2)}`;
+
+        const nameInput = document.getElementById("editCustomerName");
+        if (nameInput) nameInput.value = (bill.customer && bill.customer.name) || bill.customerName || bill.customer_name || "";
+
+        const phoneInput = document.getElementById("editCustomerPhone");
+        if (phoneInput) phoneInput.value = (bill.customer && bill.customer.phone) || bill.customerPhone || bill.customer_phone || "";
+
+        const addrInput = document.getElementById("editCustomerAddress");
+        if (addrInput) addrInput.value = (bill.customer && bill.customer.address) || bill.customerAddress || bill.customer_address || "";
+
+        const paidInput = document.getElementById("editPaidAmount");
+        if (paidInput) paidInput.value = paid.toFixed(2);
+
+        const pendingInput = document.getElementById("editPendingAmount");
+        if (pendingInput) pendingInput.value = `₹${pending.toFixed(2)}`;
+
+        const methodInput = document.getElementById("editPaymentMethod");
+        if (methodInput) methodInput.value = bill.paymentMethod || bill.payment_method || "Cash";
+
+        const txnInput = document.getElementById("editTransactionId");
+        if (txnInput) txnInput.value = bill.transactionId || bill.transaction_id || "";
+
+        const notesInput = document.getElementById("editBillNotes");
+        if (notesInput) notesInput.value = bill.notes || "";
+
+        if (typeof bootstrap !== "undefined" && bootstrap.Modal) {
+            const modalEl = document.getElementById("editBillModal");
+            const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+            modal.show();
+        }
+    } catch (err) {
+        console.error("Open edit bill error:", err);
+        alert("Error loading bill details: " + err.message);
+    }
+}
+window.openEditBillModal = openEditBillModal;
+
+function calculateEditBillPending() {
+    const paidInput = document.getElementById("editPaidAmount");
+    const pendingInput = document.getElementById("editPendingAmount");
+    const paidVal = parseFloat(paidInput?.value || 0) || 0;
+    const pendingVal = Math.max(0, currentEditingBillTotal - paidVal);
+    if (pendingInput) {
+        pendingInput.value = `₹${pendingVal.toFixed(2)}`;
+    }
+}
+window.calculateEditBillPending = calculateEditBillPending;
+
+async function saveEditedBill(event) {
+    if (event) event.preventDefault();
+
+    const billId = document.getElementById("editBillId").value;
+    const billNumber = document.getElementById("editBillNumberHidden").value;
+    const customerName = (document.getElementById("editCustomerName").value || "").trim();
+    const customerPhone = (document.getElementById("editCustomerPhone").value || "").trim();
+    const customerAddress = (document.getElementById("editCustomerAddress").value || "").trim();
+    const paidAmount = parseFloat(document.getElementById("editPaidAmount").value || 0) || 0;
+    const pendingAmount = Math.max(0, currentEditingBillTotal - paidAmount);
+    const paymentMethod = document.getElementById("editPaymentMethod").value;
+    const transactionId = (document.getElementById("editTransactionId").value || "").trim();
+    const notes = (document.getElementById("editBillNotes").value || "").trim();
+
+    const payload = {
+        customer_name: customerName,
+        customer_phone: customerPhone,
+        customer_address: customerAddress,
+        paid_amount: paidAmount,
+        pending_amount: pendingAmount,
+        payment_method: paymentMethod,
+        transaction_id: transactionId,
+        notes: notes
+    };
+
+    try {
+        if (billId) {
+            const token = sessionStorage.getItem("riceMillToken") || localStorage.getItem("riceMillToken");
+            const headers = { "Content-Type": "application/json" };
+            if (token) headers["Authorization"] = `Bearer ${token}`;
+
+            const res = await fetch(`http://127.0.0.1:8000/bills/${billId}`, {
+                method: "PUT",
+                headers,
+                body: JSON.stringify(payload)
+            });
+            if (!res.ok) {
+                const errData = await res.json().catch(() => ({}));
+                throw new Error(errData.detail || "Server failed to update bill");
+            }
+        }
+
+        // Update local storage bill
+        const bills = getBills();
+        const bIdx = bills.findIndex(b => (b.billNumber || b.bill_number) === billNumber);
+        if (bIdx !== -1) {
+            bills[bIdx].customerName = customerName;
+            bills[bIdx].customer_name = customerName;
+            bills[bIdx].customer = {
+                name: customerName,
+                phone: customerPhone,
+                address: customerAddress
+            };
+            bills[bIdx].paidAmount = paidAmount;
+            bills[bIdx].paid_amount = paidAmount;
+            bills[bIdx].pendingAmount = pendingAmount;
+            bills[bIdx].pending_amount = pendingAmount;
+            bills[bIdx].paymentMethod = paymentMethod;
+            bills[bIdx].paymentStatus = pendingAmount <= 0.01 ? "Paid" : (paidAmount > 0 ? "Partial" : "Pending");
+            bills[bIdx].transactionId = transactionId;
+            bills[bIdx].notes = notes;
+            saveBills(bills);
+        }
+
+        // Close modal
+        if (typeof bootstrap !== "undefined" && bootstrap.Modal) {
+            const modalEl = document.getElementById("editBillModal");
+            const modal = bootstrap.Modal.getInstance(modalEl);
+            if (modal) modal.hide();
+        }
+
+        alert(`Bill ${billNumber} updated successfully!`);
+        await syncBillsFromBackend();
+        updateIncomeSummary();
+        renderReport();
+    } catch (err) {
+        console.error("Save edited bill error:", err);
+        alert("Failed to save changes: " + err.message);
+    }
+}
+window.saveEditedBill = saveEditedBill;
+
+async function cancelBillPrompt(billNumber) {
+    const isTamil = (localStorage.getItem("riceMillLang") === "ta");
+    const confirmMsg = isTamil
+        ? `பில் எண் ${billNumber}-ஐ நீங்கள் ரத்து செய்ய விரும்புகிறீர்களா (Cancel / Void)?\n\n• இந்த பில்லின் கடன் பாக்கி நீக்கப்படும்.\n• குறைக்கப்பட்ட சரக்குகள் (Stock) மீண்டும் கிடங்கில் சேர்க்கப்படும்.`
+        : `Are you sure you want to CANCEL / VOID Bill ${billNumber}?\n\n• The pending debt will be removed.\n• Any deducted inventory stock will be restored automatically.`;
+
+    if (!confirm(confirmMsg)) return;
+
+    const reasonPrompt = isTamil
+        ? "ரத்து செய்வதற்கான காரணத்தை உள்ளிடவும் (விருப்பத்தேர்வு):"
+        : "Enter reason for cancellation (optional):";
+    const reason = prompt(reasonPrompt, "") || "Cancelled by operator";
+
+    try {
+        const token = sessionStorage.getItem("riceMillToken") || localStorage.getItem("riceMillToken");
+        const headers = { "Content-Type": "application/json" };
+        if (token) headers["Authorization"] = `Bearer ${token}`;
+
+        const res = await fetch(`http://127.0.0.1:8000/bills/number/${encodeURIComponent(billNumber)}/cancel`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ reason })
+        });
+
+        if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData.detail || "Server failed to cancel bill");
+        }
+
+        // Update local storage
+        const bills = getBills();
+        const b = bills.find(it => (it.billNumber || it.bill_number) === billNumber);
+        if (b) {
+            b.paymentStatus = "Cancelled";
+            b.payment_status = "Cancelled";
+            b.pendingAmount = 0.0;
+            b.pending_amount = 0.0;
+            saveBills(bills);
+        }
+
+        const successMsg = isTamil
+            ? `பில் ${billNumber} வெற்றிகரமாக ரத்து செய்யப்பட்டது. இருப்பு சரக்குகள் (Stock) மீண்டும் சேர்க்கப்பட்டன.`
+            : `Bill ${billNumber} has been successfully cancelled & deducted inventory stock restored.`;
+        alert(successMsg);
+
+        await syncBillsFromBackend();
+        updateIncomeSummary();
+        renderReport();
+    } catch (err) {
+        console.error("Cancel bill error:", err);
+        alert("Failed to cancel bill: " + err.message);
+    }
+}
+window.cancelBillPrompt = cancelBillPrompt;
+
+async function shareBillFromHistory(billNumber) {
+    try {
+        const bills = getBills();
+        let bill = bills.find(b => (b.billNumber || b.bill_number) === billNumber);
+
+        if (!bill || !bill.items || bill.items.length === 0) {
+            const res = await fetch(`http://127.0.0.1:8000/bills/number/${encodeURIComponent(billNumber)}`);
+            if (res.ok) {
+                const data = await res.json();
+                bill = {
+                    id: data.id,
+                    billNumber: data.bill_number,
+                    date: data.created_at,
+                    customerName: data.customer_name || "",
+                    customer_name: data.customer_name || "",
+                    customerPhone: data.customer_phone || "",
+                    customer: {
+                        name: data.customer_name || "",
+                        phone: data.customer_phone || "",
+                        address: data.customer_address || ""
+                    },
+                    total: data.total_amount,
+                    paidAmount: data.paid_amount,
+                    pendingAmount: data.pending_amount,
+                    paymentMethod: data.payment_method || "Cash",
+                    paymentStatus: data.payment_status || "Paid",
+                    items: data.items || []
+                };
+            }
+        }
+
+        if (!bill) {
+            alert(`Bill ${billNumber} details not found.`);
+            return;
+        }
+
+        let customerPhone = (bill.customer && bill.customer.phone) || bill.customerPhone || bill.customer_phone || "";
+        if (!customerPhone) {
+            customerPhone = prompt(`Enter customer WhatsApp phone number:`, "");
+            if (!customerPhone) return;
+            customerPhone = customerPhone.trim();
+        }
+
+        let cleanPhone = customerPhone.replace(/[^0-9]/g, "");
+        if (cleanPhone.length === 10) {
+            cleanPhone = "91" + cleanPhone;
+        } else if (cleanPhone.length === 11 && cleanPhone.startsWith("0")) {
+            cleanPhone = "91" + cleanPhone.slice(1);
+        }
+
+        let millSettings = {};
+        try {
+            millSettings = JSON.parse(localStorage.getItem("riceMillSettings") || "{}");
+        } catch (e) {}
+
+        const millName = millSettings.millName || "SARAVANAN RICE MILL";
+        const millTamilName = millSettings.millTamilName || "சரவணன் ரைஸ் மில்";
+        const millPhone = millSettings.ownerPhone || "9876543210";
+        const customerName = (bill.customer && bill.customer.name) || bill.customerName || "Customer";
+        const billDate = bill.date ? new Date(bill.date).toLocaleDateString("en-IN") : new Date().toLocaleDateString("en-IN");
+        const total = getBillTotal(bill).toFixed(2);
+        const paid = getBillPaid(bill).toFixed(2);
+        const pending = getBillPending(bill).toFixed(2);
+
+        const items = bill.items || [];
+        let itemsText = "";
+        items.forEach((it, idx) => {
+            const name = it.serviceTamil || it.service_name || it.name || `Item ${idx + 1}`;
+            const qty = parseFloat(it.netQty || it.grossQty || it.net_qty || 0).toFixed(1);
+            const rate = parseFloat(it.rate || 0).toFixed(2);
+            const amt = parseFloat(it.amount || 0).toFixed(2);
+            itemsText += `   ${idx + 1}. ${name}: ${qty}Kg × ₹${rate} = ₹${amt}\n`;
+        });
+
+        const header = millTamilName ? `${millName} (${millTamilName})` : millName;
+
+        const message = `🌾 *${header}* 🌾\n`
+            + `📍 Ariyalur, Tamil Nadu | 📞 ${millPhone}\n\n`
+            + `வணக்கம் *${customerName}*,\n`
+            + `தங்களின் பில் ரசீது விவரம்:\n`
+            + `🧾 *பில் எண்:* ${billNumber}\n`
+            + `📅 *தேதி:* ${billDate}\n`
+            + (itemsText ? `📦 *பொருட்கள்:*\n${itemsText}` : "")
+            + `--------------------------------\n`
+            + `💵 *மொத்த தொகை:* ₹${total}\n`
+            + `✅ *செலுத்தியது:* ₹${paid}\n`
+            + (parseFloat(pending) > 0.01 ? `⏳ *நிலுவைத் தொகை:* ₹${pending}\n` : `✨ *முழுமையாக செலுத்தப்பட்டது (PAID)*\n`)
+            + `--------------------------------\n`
+            + `நன்றி! மீண்டும் வருக!\n`
+            + `Thank you for choosing ${millName}!`;
+
+        const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+        window.open(waUrl, "_blank");
+    } catch (err) {
+        console.error("Share bill error:", err);
+        alert("Error sharing bill: " + err.message);
+    }
+}
+window.shareBillFromHistory = shareBillFromHistory;
+
+
+/* =========================================================
+   DAY-END CLOSING & CASH DRAWER SUMMARY
+   ========================================================= */
+
+let currentClosingSummaryData = null;
+
+async function openDayClosingModal() {
+    const modalEl = document.getElementById("dayClosingModal");
+    if (!modalEl) return;
+    let modal = bootstrap.Modal.getInstance(modalEl);
+    if (!modal) modal = new bootstrap.Modal(modalEl);
+
+    const todayStr = new Date().toISOString().split("T")[0];
+    const dateInput = document.getElementById("closingDateInput");
+    if (dateInput) dateInput.value = todayStr;
+
+    await fetchDayClosingSummary(todayStr);
+    modal.show();
+}
+window.openDayClosingModal = openDayClosingModal;
+
+async function fetchDayClosingSummary(dateStr) {
+    if (!dateStr) {
+        dateStr = new Date().toISOString().split("T")[0];
+    }
+    try {
+        const token = sessionStorage.getItem("riceMillToken") || localStorage.getItem("riceMillToken");
+        const headers = {};
+        if (token) headers["Authorization"] = `Bearer ${token}`;
+
+        const res = await fetch(`http://127.0.0.1:8000/reports/closing?date=${encodeURIComponent(dateStr)}`, { headers });
+        if (!res.ok) {
+            throw new Error("Failed to load daily closing report from server");
+        }
+        const data = await res.json();
+        currentClosingSummaryData = data;
+
+        const headerEl = document.getElementById("closingMillHeader");
+        if (headerEl) {
+            headerEl.textContent = data.mill_tamil_name ? `${data.mill_name} (${data.mill_tamil_name})` : data.mill_name;
+        }
+
+        const formatInr = num => "₹ " + (num || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        if (document.getElementById("closeCashDrawer")) {
+            document.getElementById("closeCashDrawer").textContent = formatInr(data.cash_in_drawer);
+        }
+        if (document.getElementById("closeOnlineCollected")) {
+            document.getElementById("closeOnlineCollected").textContent = formatInr(data.online_collected);
+        }
+        if (document.getElementById("closeTotalCollected")) {
+            document.getElementById("closeTotalCollected").textContent = formatInr(data.total_collected_today);
+        }
+        if (document.getElementById("closeCollectedBillsCount")) {
+            const count = Object.values(data.payment_breakdown || {}).length;
+            document.getElementById("closeCollectedBillsCount").textContent = `${count} payment modes recorded`;
+        }
+        if (document.getElementById("closeTotalSales")) {
+            document.getElementById("closeTotalSales").textContent = formatInr(data.total_sales);
+        }
+        if (document.getElementById("closeActiveBillsCount")) {
+            document.getElementById("closeActiveBillsCount").textContent = `${data.total_bills_count} active bills (${data.fully_paid_bills_count} paid)`;
+        }
+        if (document.getElementById("closeNewPending")) {
+            document.getElementById("closeNewPending").textContent = formatInr(data.new_pending_today);
+        }
+        if (document.getElementById("closePartialCount")) {
+            document.getElementById("closePartialCount").textContent = `${data.partial_bills_count} bills pending credit`;
+        }
+        if (document.getElementById("closeOldDebt")) {
+            document.getElementById("closeOldDebt").textContent = formatInr(data.old_debt_collected_today);
+        }
+        if (document.getElementById("closeWhatsAppPreview")) {
+            document.getElementById("closeWhatsAppPreview").value = data.whatsapp_summary_text || "";
+        }
+    } catch (err) {
+        console.error("Day closing summary error:", err);
+        alert("Failed to load day closing data: " + err.message);
+    }
+}
+window.fetchDayClosingSummary = fetchDayClosingSummary;
+
+function sendDayClosingWhatsApp() {
+    if (!currentClosingSummaryData) {
+        alert("Day closing data not loaded yet.");
+        return;
+    }
+    const defaultPhone = currentClosingSummaryData.owner_phone || "9876543210";
+    let targetPhone = prompt("Enter owner/manager WhatsApp number for daily summary:", defaultPhone);
+    if (!targetPhone) return;
+    targetPhone = targetPhone.replace(/\D/g, "");
+    if (!targetPhone.startsWith("91") && targetPhone.length === 10) {
+        targetPhone = "91" + targetPhone;
+    }
+    const text = encodeURIComponent(currentClosingSummaryData.whatsapp_summary_text);
+    window.open(`https://wa.me/${targetPhone}?text=${text}`, "_blank");
+}
+window.sendDayClosingWhatsApp = sendDayClosingWhatsApp;
+
+function printDayClosingSlip() {
+    if (!currentClosingSummaryData) {
+        alert("Day closing data not loaded yet.");
+        return;
+    }
+    const d = currentClosingSummaryData;
+    const formatInr = num => "₹ " + (num || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const printWindow = window.open("", "_blank", "width=420,height=600");
+    if (!printWindow) {
+        alert("Popups are blocked. Please allow popups to print the closing slip.");
+        return;
+    }
+    printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Day-End Closing - ${d.date}</title>
+            <style>
+                @page { size: 80mm auto; margin: 0; }
+                body {
+                    font-family: 'Courier New', monospace;
+                    width: 76mm;
+                    margin: 0 auto;
+                    padding: 8px;
+                    font-size: 12px;
+                    line-height: 1.4;
+                }
+                .text-center { text-align: center; }
+                .fw-bold { font-weight: bold; }
+                .divider { border-bottom: 1px dashed #000; margin: 8px 0; }
+                .row { display: flex; justify-content: space-between; margin: 4px 0; }
+                .highlight { font-size: 14px; font-weight: bold; background: #eee; padding: 4px; }
+            </style>
+        </head>
+        <body onload="window.print()">
+            <div class="text-center fw-bold" style="font-size: 15px;">🌾 ${d.mill_name} 🌾</div>
+            ${d.mill_tamil_name ? `<div class="text-center fw-bold">${d.mill_tamil_name}</div>` : ""}
+            <div class="text-center">DAILY CLOSING & CASH DRAWER SLIP</div>
+            <div class="text-center">Date: ${d.date}</div>
+            <div class="divider"></div>
+            <div class="row"><span>Total Bills:</span><span class="fw-bold">${d.total_bills_count}</span></div>
+            <div class="row"><span>Total Sales:</span><span class="fw-bold">${formatInr(d.total_sales)}</span></div>
+            <div class="divider"></div>
+            <div class="row highlight"><span>💵 CASH IN DRAWER:</span><span>${formatInr(d.cash_in_drawer)}</span></div>
+            <div class="row"><span>📱 Online / Bank:</span><span class="fw-bold">${formatInr(d.online_collected)}</span></div>
+            <div class="row fw-bold"><span>💰 TOTAL COLLECTED:</span><span>${formatInr(d.total_collected_today)}</span></div>
+            <div class="divider"></div>
+            <div class="row"><span>⏳ New Pending:</span><span>${formatInr(d.new_pending_today)}</span></div>
+            ${d.old_debt_collected_today > 0 ? `<div class="row"><span>📥 Old Debt Cleared:</span><span>${formatInr(d.old_debt_collected_today)}</span></div>` : ""}
+            <div class="divider"></div>
+            <div class="text-center" style="font-size: 10px; margin-top: 15px;">
+                Verified By: ___________________<br>
+                Printed on ${new Date().toLocaleTimeString()}
+            </div>
+        </body>
+        </html>
+    `);
+    printWindow.document.close();
+}
+window.printDayClosingSlip = printDayClosingSlip;

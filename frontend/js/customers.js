@@ -2,8 +2,9 @@
 
 const API_URL = "http://127.0.0.1:8000/customers";
 
+const CUSTOMER_FILTER_STORAGE_KEY = "saravanan_customer_filter";
 let allCustomersData = [];      // Full list cached from server
-let currentCustomerListFilter = "pending";
+let currentCustomerListFilter = sessionStorage.getItem(CUSTOMER_FILTER_STORAGE_KEY) === "all" ? "all" : "pending";
 let editingCustomerId = null;
 let payingCustomer = null;
 let pendingCustomerBills = [];
@@ -97,14 +98,50 @@ function setPendingFilter(pendingOnly) {
 window.setPendingFilter = setPendingFilter;
 
 function setCustomerListFilter(filter) {
-    currentCustomerListFilter = filter;
+    currentCustomerListFilter = filter === "all" ? "all" : "pending";
+    sessionStorage.setItem(CUSTOMER_FILTER_STORAGE_KEY, currentCustomerListFilter);
     currentCustomerPage = 1;
-    document.getElementById("tabPendingOnly")?.classList.toggle("active", filter === "pending");
-    document.getElementById("tabPendingOnly")?.classList.toggle("pending-tab", filter === "pending");
-    document.getElementById("tabAllCustomers")?.classList.toggle("active", filter === "all");
+    document.getElementById("tabPendingOnly")?.classList.toggle("active", currentCustomerListFilter === "pending");
+    document.getElementById("tabPendingOnly")?.classList.toggle("pending-tab", currentCustomerListFilter === "pending");
+    document.getElementById("tabAllCustomers")?.classList.toggle("active", currentCustomerListFilter === "all");
     renderFilteredCustomers();
 }
 window.setCustomerListFilter = setCustomerListFilter;
+
+
+/* =========================================================
+   GET MAXIMUM BILL NUMBER FOR A CUSTOMER
+   ========================================================= */
+
+function getCustomerBillMaxNumber(c) {
+    const bills = c.bill_numbers || [];
+    let maxNum = 0;
+    for (const bn of bills) {
+        const match = String(bn).match(/\d+/g);
+        if (match) {
+            const n = parseInt(match[match.length - 1], 10);
+            if (n > maxNum) maxNum = n;
+        }
+    }
+    return maxNum;
+}
+
+
+let currentCustomerSortOrder = "newest"; // "newest" | "oldest" | "pending" | "name"
+let currentFilteredCustomersList = [];
+
+function toggleCustomerSort(sortType) {
+    if (sortType) {
+        currentCustomerSortOrder = sortType;
+    } else {
+        currentCustomerSortOrder = (currentCustomerSortOrder === "newest") ? "oldest" : "newest";
+    }
+    const sortSelect = document.getElementById("customerSortSelect");
+    if (sortSelect) sortSelect.value = currentCustomerSortOrder;
+    currentCustomerPage = 1;
+    renderFilteredCustomers();
+}
+window.toggleCustomerSort = toggleCustomerSort;
 
 
 /* =========================================================
@@ -124,17 +161,44 @@ function renderFilteredCustomers() {
             const name = (c.name || "").toLowerCase();
             const phone = (c.phone || "").toLowerCase();
             const address = (c.address || "").toLowerCase();
-            return name.includes(query) || phone.includes(query) || address.includes(query);
+            const bills = (c.bill_numbers || []).join(" ").toLowerCase();
+            return name.includes(query) || phone.includes(query) || address.includes(query) || bills.includes(query);
         }
         return true;
     });
 
-    // Sort: highest pending balance first, then name
-    list.sort((a, b) => {
-        const diff = (parseFloat(b.total_pending_amount || 0)) - (parseFloat(a.total_pending_amount || 0));
-        if (Math.abs(diff) > 0.001) return diff;
-        return (a.name || "").localeCompare(b.name || "");
-    });
+    if (currentCustomerSortOrder === "oldest") {
+        list.sort((a, b) => {
+            const aNum = getCustomerBillMaxNumber(a);
+            const bNum = getCustomerBillMaxNumber(b);
+            if (aNum !== bNum) {
+                if (aNum && bNum) return aNum - bNum;
+                if (aNum && !bNum) return -1;
+                if (!aNum && bNum) return 1;
+            }
+            return (a.id || 0) - (b.id || 0);
+        });
+    } else if (currentCustomerSortOrder === "pending") {
+        list.sort((a, b) => {
+            const diff = (parseFloat(b.total_pending_amount || 0)) - (parseFloat(a.total_pending_amount || 0));
+            if (Math.abs(diff) > 0.001) return diff;
+            return getCustomerBillMaxNumber(b) - getCustomerBillMaxNumber(a);
+        });
+    } else if (currentCustomerSortOrder === "name") {
+        list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+    } else {
+        // "newest" (default): newest printed bill first (1st row at top, 1 to n)!
+        list.sort((a, b) => {
+            const bNum = getCustomerBillMaxNumber(b);
+            const aNum = getCustomerBillMaxNumber(a);
+            if (bNum !== aNum) {
+                return bNum - aNum; // newest bill first (descending)
+            }
+            return (b.id || 0) - (a.id || 0);
+        });
+    }
+
+    currentFilteredCustomersList = list;
 
     const pageCount = Math.max(1, Math.ceil(list.length / CUSTOMER_PAGE_SIZE));
     currentCustomerPage = Math.min(currentCustomerPage, pageCount);
@@ -193,9 +257,17 @@ function displayCustomers(customersList, startIndex = 0) {
         const pending = parseFloat(customer.total_pending_amount || 0);
         const hasPending = pending > 0.01;
         const formattedPending = pending.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        const billNumbers = (customer.bill_numbers || customer.pending_bill_numbers || [])
-            .map(number => `<span class="badge bg-light text-dark border me-1 mb-1">${escapeHTML(number)}</span>`)
-            .join("");
+        const billBadges = (customer.bill_numbers || customer.pending_bill_numbers || []);
+        let billNumbers = "";
+        if (billBadges.length > 0) {
+            billNumbers = billBadges.map((number, idx) => {
+                const isLatest = idx === 0;
+                const badgeClass = isLatest
+                    ? "badge bg-primary text-white border border-primary me-1 mb-1 fw-bold shadow-sm"
+                    : "badge bg-light text-dark border me-1 mb-1";
+                return `<span class="${badgeClass}">${escapeHTML(number)}</span>`;
+            }).join("");
+        }
 
         // Pending Badge
         const pendingBadge = hasPending
@@ -205,17 +277,15 @@ function displayCustomers(customersList, startIndex = 0) {
         // WhatsApp Reminder Button
         let whatsappAction = "";
         if (hasPending) {
-            const waUrl = customer.whatsapp_reminder_url || generateCustomerWhatsAppUrl(customer);
             whatsappAction = `
-                <a
-                    href="${waUrl}"
-                    target="_blank"
-                    rel="noopener noreferrer"
+                <button
+                    type="button"
                     class="whatsapp-btn me-1"
+                    onclick="sendCustomerWhatsAppReminder(${customer.id})"
                     title="Send WhatsApp Balance Reminder"
                 >
-                 Reminder
-                </a>
+                    💬 Reminder
+                </button>
             `;
         } else {
             whatsappAction = `
@@ -300,31 +370,77 @@ function changeCustomerPage(direction) {
 
 
 /* =========================================================
-   CLIENT-SIDE FALLBACK FOR WHATSAPP REMINDER URL
+   CLIENT-SIDE WHATSAPP REMINDER GENERATION & DISPATCH
    ========================================================= */
+
+function buildCustomerWhatsAppMessage(customer) {
+    let millSettings = {};
+    try {
+        millSettings = JSON.parse(localStorage.getItem("riceMillSettings") || "{}");
+    } catch (e) {}
+
+    const millName = millSettings.millName || "SARAVANAN RICE MILL";
+    const millTamilName = millSettings.millTamilName || "சரவணன் ரைஸ் மில்";
+    const millPhone = millSettings.ownerPhone || "9876543210";
+    const pending = parseFloat(customer.total_pending_amount || 0).toFixed(2);
+    const bills = customer.bill_numbers || customer.pending_bill_numbers || [];
+    let billsText = bills.slice(0, 3).join(", ");
+    if (bills.length > 3) billsText += ` (+${bills.length - 3} more)`;
+
+    const billLineTa = billsText ? `📋 *பில் எண்:* ${billsText}\n` : "";
+    const billLineEn = billsText ? ` (Bill No: ${billsText})` : "";
+    const header = millTamilName ? `${millName} (${millTamilName})` : millName;
+
+    return `🌾 *${header}* 🌾\n\n`
+        + `வணக்கம் *${customer.name || "வாடிக்கையாளர்"}* அவர்களுக்கு,\n`
+        + `தங்களின் ரைஸ் மில் பில்லிங் நிலுவைத் தொகை விவரம்:\n`
+        + billLineTa
+        + `💰 *நிலுவைத் தொகை (Pending):* ₹${pending}\n\n`
+        + `தயவுசெய்து இத்தொகையை விரைவில் செலுத்துமாறு அன்புடன் கேட்டுக்கொள்கிறோம்.\n\n`
+        + `---\n`
+        + `Dear *${customer.name || "Customer"}*,\n`
+        + `Friendly reminder: your pending balance is *₹${pending}*${billLineEn}.\n`
+        + `Kindly clear the payment at your earliest convenience.\n\n`
+        + `📞 *தொடர்புக்கு / Contact:* ${millPhone}\n`
+        + `🙏 *நன்றி / Thank You!*`;
+}
 
 function generateCustomerWhatsAppUrl(customer) {
     if (!customer.phone) return "#";
-
     let phone = String(customer.phone).trim().replace(/[^0-9]/g, "");
     if (phone.length === 10) {
         phone = "91" + phone;
+    } else if (phone.length === 11 && phone.startsWith("0")) {
+        phone = "91" + phone.slice(1);
     }
-
-    const pending = parseFloat(customer.total_pending_amount || 0).toFixed(2);
-    const millName = localStorage.getItem("riceMill_name") || "Sharmila Rice Mill";
-    const millPhone = localStorage.getItem("riceMill_phone") || "";
-
-    const message = `வணக்கம் ${customer.name || "வாடிக்கையாளர்"} அவர்களுக்கு,\n`
-        + `${millName} நிறுவனத்தில் தங்களின் முந்தைய பில் நிலுவைத் தொகை ₹${pending} உள்ளது.\n`
-        + `தயவுசெய்து நிலுவைத் தொகையை செலுத்தவும். நன்றி!\n\n`
-        + `Dear ${customer.name || "Customer"},\n`
-        + `This is a friendly reminder that you have a pending balance of ₹${pending} at ${millName}.\n`
-        + (millPhone ? `Contact: ${millPhone}\n` : "")
-        + `Thank you!`;
-
+    const message = buildCustomerWhatsAppMessage(customer);
     return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }
+window.generateCustomerWhatsAppUrl = generateCustomerWhatsAppUrl;
+
+function sendCustomerWhatsAppReminder(customerId) {
+    const customer = allCustomersData.find(c => c.id === customerId);
+    if (!customer) return;
+
+    let phone = customer.phone ? String(customer.phone).trim() : "";
+    if (!phone) {
+        phone = prompt(`Enter WhatsApp phone number for ${customer.name || "Customer"}:`, "");
+        if (!phone) return;
+        phone = phone.trim();
+    }
+
+    let cleanPhone = phone.replace(/[^0-9]/g, "");
+    if (cleanPhone.length === 10) {
+        cleanPhone = "91" + cleanPhone;
+    } else if (cleanPhone.length === 11 && cleanPhone.startsWith("0")) {
+        cleanPhone = "91" + cleanPhone.slice(1);
+    }
+
+    const message = buildCustomerWhatsAppMessage(customer);
+    const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+    window.open(waUrl, "_blank");
+}
+window.sendCustomerWhatsAppReminder = sendCustomerWhatsAppReminder;
 
 
 /* =========================================================
@@ -515,7 +631,7 @@ async function syncCustomerReceiptMillSettings() {
         if (!response.ok) return;
         const data = await response.json();
         const settings = JSON.parse(localStorage.getItem("riceMillSettings") || "{}");
-        settings.millName = data.mill_name || settings.millName || "SHARMILA RICE MILL";
+        settings.millName = data.mill_name || settings.millName || "SARAVANAN RICE MILL";
         settings.millTamilName = data.mill_tamil_name || "";
         localStorage.setItem("riceMillSettings", JSON.stringify(settings));
     } catch (error) {
@@ -524,7 +640,7 @@ async function syncCustomerReceiptMillSettings() {
 }
 
 function printCustomerPaymentReceipt(receiptWindow, originalBill, updatedBill, amount, method, transactionId) {
-    let millName = "SHARMILA RICE MILL";
+    let millName = "SARAVANAN RICE MILL";
     try {
         millName = JSON.parse(localStorage.getItem("riceMillSettings") || "{}").millName || millName;
     } catch (error) {}
@@ -746,5 +862,368 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
+    // Restore previously active customer tab (e.g. All Customers vs Pending Balances) across reloads
+    document.getElementById("tabPendingOnly")?.classList.toggle("active", currentCustomerListFilter === "pending");
+    document.getElementById("tabPendingOnly")?.classList.toggle("pending-tab", currentCustomerListFilter === "pending");
+    document.getElementById("tabAllCustomers")?.classList.toggle("active", currentCustomerListFilter === "all");
+
     loadCustomers();
 });
+
+
+/* =========================================================
+   EXPORT CUSTOMERS TO EXCEL (.XLSX / CSV)
+   ========================================================= */
+
+function exportCustomersToExcel() {
+    const list = (currentFilteredCustomersList && currentFilteredCustomersList.length > 0)
+        ? currentFilteredCustomersList
+        : allCustomersData;
+
+    if (!list || list.length === 0) {
+        alert("No customer records found to export.");
+        return;
+    }
+
+    const millName = "SARAVANAN RICE MILL";
+    const reportType = currentCustomerListFilter === "pending" ? "Pending Balances Only" : "All Customers";
+    const now = new Date();
+    const dateStr = now.toLocaleDateString("en-IN");
+    const timeStr = now.toLocaleTimeString("en-IN");
+
+    // CSV format with UTF-8 BOM
+    let csv = "\uFEFF"; // Byte Order Mark for Excel UTF-8 support
+    csv += `"${millName} - CUSTOMER REPORT"\n`;
+    csv += `"Report Type:","${reportType}"\n`;
+    csv += `"Generated On:","${dateStr} ${timeStr}"\n`;
+    csv += `"Total Records:","${list.length}"\n\n`;
+
+    // Headers
+    csv += `"S.No","Latest Bill No.","Customer Name","Phone Number","Address","Pending Balance (Rs.)","Total Bills"\n`;
+
+    let totalPending = 0;
+    let totalBillsCount = 0;
+
+    list.forEach((c, idx) => {
+        const sno = idx + 1;
+        const billNo = (c.bill_numbers && c.bill_numbers.length > 0) ? c.bill_numbers[0] : (c.latest_bill_number || "—");
+        const name = (c.name || "—").replace(/"/g, '""');
+        const phone = (c.phone || "—").replace(/"/g, '""');
+        const address = (c.address || "—").replace(/"/g, '""');
+        const pending = parseFloat(c.total_pending_amount || 0);
+        totalPending += pending;
+        const billsCount = c.total_bills_count || (c.bill_numbers ? c.bill_numbers.length : 0);
+        totalBillsCount += billsCount;
+
+        csv += `"${sno}","${billNo}","${name}","${phone}","${address}","${pending.toFixed(2)}","${billsCount}"\n`;
+    });
+
+    // Summary row
+    csv += `\n"TOTAL","","","","","${totalPending.toFixed(2)}","${totalBillsCount}"\n`;
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const filenameFilter = currentCustomerListFilter === "pending" ? "pending_balances" : "all_customers";
+    a.href = url;
+    a.download = `saravanan_rice_mill_${filenameFilter}_${now.toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+window.exportCustomersToExcel = exportCustomersToExcel;
+
+
+/* =========================================================
+   PRINT / EXPORT CUSTOMERS TO PDF
+   ========================================================= */
+
+function exportCustomersToPDF() {
+    const list = (currentFilteredCustomersList && currentFilteredCustomersList.length > 0)
+        ? currentFilteredCustomersList
+        : allCustomersData;
+
+    if (!list || list.length === 0) {
+        alert("No customer records found to print.");
+        return;
+    }
+
+    let millSettings = {};
+    try {
+        millSettings = JSON.parse(localStorage.getItem("riceMillSettings") || "{}");
+    } catch (e) {}
+
+    const millName = millSettings.millName || "SARAVANAN RICE MILL";
+    const millTamilName = millSettings.millTamilName || "சரவணன் ரைஸ் மில்";
+    const millPhone = millSettings.ownerPhone || "9876543210";
+    const millAddress = millSettings.address || "Main Road, Ariyalur, Tamil Nadu";
+    const reportFilterName = currentCustomerListFilter === "pending"
+        ? "Pending Balances Report / கடன் பாக்கி அறிக்கை"
+        : "All Customers Address Book / வாடிக்கையாளர் பட்டியல்";
+
+    const now = new Date();
+    const dateStr = now.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+    const timeStr = now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true });
+
+    let totalPending = 0;
+    let pendingCustomersCount = 0;
+    list.forEach(c => {
+        const p = parseFloat(c.total_pending_amount || 0);
+        totalPending += p;
+        if (p > 0.01) pendingCustomersCount++;
+    });
+
+    let rowsHtml = "";
+    list.forEach((c, idx) => {
+        const billNo = (c.bill_numbers && c.bill_numbers.length > 0) ? c.bill_numbers[0] : (c.latest_bill_number || "—");
+        const pending = parseFloat(c.total_pending_amount || 0);
+        const pendingFormatted = pending.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const pendingClass = pending > 0.01 ? "text-danger fw-bold" : "text-success";
+        const billsCount = c.total_bills_count || (c.bill_numbers ? c.bill_numbers.length : 0);
+
+        rowsHtml += `
+            <tr>
+                <td style="text-align: center; font-weight: bold; color: #475569;">${idx + 1}</td>
+                <td style="text-align: center; font-family: monospace; font-weight: bold; color: #1e3a8a;">${escapeHTML(billNo)}</td>
+                <td style="font-weight: 600;">${escapeHTML(c.name || "—")}</td>
+                <td>${escapeHTML(c.phone || "—")}</td>
+                <td style="color: #475569;">${escapeHTML(c.address || "—")}</td>
+                <td style="text-align: center;">${billsCount}</td>
+                <td style="text-align: right;" class="${pendingClass}">₹ ${pendingFormatted}</td>
+            </tr>
+        `;
+    });
+
+    const printWindow = window.open("", "_blank", "width=1000,height=800");
+    if (!printWindow) {
+        alert("Please allow popups to open the print report.");
+        return;
+    }
+
+    const htmlContent = `
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <title>${escapeHTML(millName)} - ${escapeHTML(reportFilterName)}</title>
+            <style>
+                @page { size: A4 portrait; margin: 12mm 10mm; }
+                * { box-sizing: border-box; }
+                body {
+                    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+                    color: #0f172a;
+                    margin: 0;
+                    padding: 20px;
+                    font-size: 12.5px;
+                    background: #ffffff;
+                }
+                .report-header {
+                    text-align: center;
+                    border-bottom: 2px solid #1e3a8a;
+                    padding-bottom: 12px;
+                    margin-bottom: 16px;
+                }
+                .mill-title {
+                    font-size: 24px;
+                    font-weight: 800;
+                    color: #1e3a8a;
+                    letter-spacing: 0.5px;
+                    margin: 0;
+                }
+                .mill-subtitle {
+                    font-size: 15px;
+                    font-weight: 600;
+                    color: #475569;
+                    margin: 2px 0 6px;
+                }
+                .mill-contact {
+                    font-size: 11.5px;
+                    color: #64748b;
+                    margin-bottom: 8px;
+                }
+                .report-badge {
+                    display: inline-block;
+                    background: #f1f5f9;
+                    color: #0f172a;
+                    font-weight: 700;
+                    font-size: 13px;
+                    padding: 4px 14px;
+                    border-radius: 20px;
+                    border: 1px solid #cbd5e1;
+                    text-transform: uppercase;
+                }
+                .summary-grid {
+                    display: grid;
+                    grid-template-columns: repeat(3, 1fr);
+                    gap: 12px;
+                    margin-bottom: 16px;
+                }
+                .summary-card {
+                    border: 1px solid #e2e8f0;
+                    border-radius: 8px;
+                    padding: 10px 14px;
+                    background: #f8fafc;
+                }
+                .summary-card.danger {
+                    background: #fff1f2;
+                    border-color: #fecdd3;
+                }
+                .summary-card.primary {
+                    background: #eff6ff;
+                    border-color: #bfdbfe;
+                }
+                .summary-title {
+                    font-size: 10.5px;
+                    text-transform: uppercase;
+                    font-weight: 700;
+                    color: #64748b;
+                }
+                .summary-card.danger .summary-title { color: #e11d48; }
+                .summary-card.primary .summary-title { color: #2563eb; }
+                .summary-value {
+                    font-size: 18px;
+                    font-weight: 800;
+                    margin-top: 4px;
+                    color: #0f172a;
+                }
+                .summary-card.danger .summary-value { color: #dc2626; }
+                .summary-card.primary .summary-value { color: #1d4ed8; }
+                table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin-top: 8px;
+                }
+                th {
+                    background: #1e3a8a;
+                    color: #ffffff;
+                    padding: 8px 6px;
+                    font-size: 11.5px;
+                    font-weight: 700;
+                    border: 1px solid #1e3a8a;
+                }
+                td {
+                    padding: 6px 8px;
+                    border: 1px solid #cbd5e1;
+                    font-size: 11.5px;
+                }
+                tr:nth-child(even) td {
+                    background: #f8fafc;
+                }
+                .total-tr td {
+                    background: #e2e8f0 !important;
+                    font-weight: 800;
+                    border-top: 2px solid #0f172a;
+                }
+                .text-danger { color: #dc2626; }
+                .text-success { color: #16a34a; font-weight: 600; }
+                .fw-bold { font-weight: 700; }
+                .footer {
+                    margin-top: 24px;
+                    text-align: center;
+                    font-size: 11px;
+                    color: #94a3b8;
+                    border-top: 1px solid #e2e8f0;
+                    padding-top: 8px;
+                }
+                .no-print-bar {
+                    display: flex;
+                    justify-content: flex-end;
+                    gap: 10px;
+                    margin-bottom: 14px;
+                }
+                .print-btn {
+                    background: #1e3a8a;
+                    color: #ffffff;
+                    border: none;
+                    padding: 8px 18px;
+                    font-size: 13px;
+                    font-weight: 600;
+                    border-radius: 6px;
+                    cursor: pointer;
+                }
+                .close-btn {
+                    background: #e2e8f0;
+                    color: #0f172a;
+                    border: none;
+                    padding: 8px 14px;
+                    font-size: 13px;
+                    font-weight: 600;
+                    border-radius: 6px;
+                    cursor: pointer;
+                }
+                @media print {
+                    .no-print-bar { display: none !important; }
+                    body { padding: 0; }
+                }
+            </style>
+        </head>
+        <body>
+            <div class="no-print-bar">
+                <button class="print-btn" onclick="window.print()">🖨️ Print / Save PDF</button>
+                <button class="close-btn" onclick="window.close()">✕ Close</button>
+            </div>
+
+            <div class="report-header">
+                <h1 class="mill-title">${escapeHTML(millName)}</h1>
+                ${millTamilName ? `<div class="mill-subtitle">${escapeHTML(millTamilName)}</div>` : ""}
+                <div class="mill-contact">📍 ${escapeHTML(millAddress)} &nbsp;|&nbsp; 📞 ${escapeHTML(millPhone)}</div>
+                <div class="report-badge">${escapeHTML(reportFilterName)}</div>
+                <div style="margin-top: 6px; font-size: 11px; color: #64748b;">Printed on: ${dateStr} at ${timeStr}</div>
+            </div>
+
+            <div class="summary-grid">
+                <div class="summary-card danger">
+                    <div class="summary-title">Total Pending Balance</div>
+                    <div class="summary-value">₹ ${totalPending.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-title">Customers with Pending</div>
+                    <div class="summary-value">${pendingCustomersCount}</div>
+                </div>
+                <div class="summary-card primary">
+                    <div class="summary-title">Total Listed Records</div>
+                    <div class="summary-value">${list.length}</div>
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 40px; text-align: center;">#</th>
+                        <th style="width: 95px; text-align: center;">Bill No.</th>
+                        <th style="min-width: 140px; text-align: left;">Customer Name</th>
+                        <th style="width: 110px; text-align: left;">Phone</th>
+                        <th style="text-align: left;">Address</th>
+                        <th style="width: 60px; text-align: center;">Bills</th>
+                        <th style="width: 120px; text-align: right;">Pending (₹)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${rowsHtml}
+                    <tr class="total-tr">
+                        <td colspan="5" style="text-align: right; text-transform: uppercase;">Total Pending:</td>
+                        <td style="text-align: center;">${list.length}</td>
+                        <td style="text-align: right; color: #dc2626;">₹ ${totalPending.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="footer">
+                © 2026 Saravanan Rice Mill — Automated Computer Generated Report
+            </div>
+
+            <script>
+                // Auto trigger print after render
+                setTimeout(() => { window.print(); }, 400);
+            </script>
+        </body>
+        </html>
+    `;
+
+    printWindow.document.open();
+    printWindow.document.write(htmlContent);
+    printWindow.document.close();
+}
+window.exportCustomersToPDF = exportCustomersToPDF;
+window.printA4CustomerReport = exportCustomersToPDF;

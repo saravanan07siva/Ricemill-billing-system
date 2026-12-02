@@ -1,5 +1,5 @@
 /* =====================================================
-   SHARMILA RICE MILL
+   SARAVANAN RICE MILL
    STOCK STORAGE
 ===================================================== */
 
@@ -1458,7 +1458,7 @@ function sendStockWhatsApp(id) {
     const min = numberValue(product.minimumStock);
     const deficit = Math.max(0, min - qty);
     const isOut = qty <= 0;
-    const header = isOut ? "🚨 *SHARMILA RICE MILL - OUT OF STOCK ALERT* 🚨" : "⚠️ *SHARMILA RICE MILL - LOW STOCK ALERT* ⚠️";
+    const header = isOut ? "🚨 *SARAVANAN RICE MILL - OUT OF STOCK ALERT* 🚨" : "⚠️ *SARAVANAN RICE MILL - LOW STOCK ALERT* ⚠️";
     const statusLine = isOut ? "❌ *STATUS: COMPLETELY OUT OF STOCK*" : "⚠️ *STATUS: BELOW MINIMUM LEVEL*";
 
     const msg = `${header}\n\n` +
@@ -1468,7 +1468,7 @@ function sendStockWhatsApp(id) {
         `🛑 *Minimum Required:* ${min.toFixed(2)} ${product.unit || "Kg"}\n` +
         `🔻 *Deficit / Need:* ${deficit.toFixed(2)} ${product.unit || "Kg"}\n\n` +
         `⚡ _Please restock this item soon!_\n` +
-        `🌾 _Sharmila Rice Mill System Notification_`;
+        `🌾 _Saravanan Rice Mill System Notification_`;
 
     const url = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
 
@@ -1493,13 +1493,13 @@ function sendAllLowStockWhatsApp() {
     }
 
     const phone = "917845079109";
-    let combinedMsg = "⚠️ *SHARMILA RICE MILL - LOW STOCK ALERT SUMMARY* ⚠️\n\n";
+    let combinedMsg = "⚠️ *SARAVANAN RICE MILL - LOW STOCK ALERT SUMMARY* ⚠️\n\n";
     lowItems.forEach((p, idx) => {
         const qty = numberValue(p.quantity);
         const min = numberValue(p.minimumStock);
         combinedMsg += `${idx + 1}. *${p.name}*\n   Current: ${qty.toFixed(2)} ${p.unit || "Kg"} (Min: ${min.toFixed(2)} ${p.unit || "Kg"})\n\n`;
     });
-    combinedMsg += "⚡ _Please arrange restocking for these items!_\n🌾 _Sharmila Rice Mill System_";
+    combinedMsg += "⚡ _Please arrange restocking for these items!_\n🌾 _Saravanan Rice Mill System_";
 
     const url = `https://wa.me/${phone}?text=${encodeURIComponent(combinedMsg)}`;
     window.open(url, "_blank");
@@ -1743,7 +1743,7 @@ function autoSendStockWhatsApp(product) {
     const min = numberValue(product.minimumStock);
     const deficit = Math.max(0, min - qty);
     const isOut = qty <= 0;
-    const header = isOut ? "🚨 *SHARMILA RICE MILL - OUT OF STOCK ALERT* 🚨" : "⚠️ *SHARMILA RICE MILL - LOW STOCK ALERT* ⚠️";
+    const header = isOut ? "🚨 *SARAVANAN RICE MILL - OUT OF STOCK ALERT* 🚨" : "⚠️ *SARAVANAN RICE MILL - LOW STOCK ALERT* ⚠️";
     const statusLine = isOut ? "❌ *STATUS: COMPLETELY OUT OF STOCK*" : "⚠️ *STATUS: BELOW MINIMUM LEVEL*";
 
     const msg = `${header}\n\n` +
@@ -1753,7 +1753,7 @@ function autoSendStockWhatsApp(product) {
         `🛑 *Minimum Required:* ${min.toFixed(2)} ${product.unit || "Kg"}\n` +
         `🔻 *Deficit / Need:* ${deficit.toFixed(2)} ${product.unit || "Kg"}\n\n` +
         `⚡ _Please restock this item soon!_\n` +
-        `🌾 _Sharmila Rice Mill System Notification_`;
+        `🌾 _Saravanan Rice Mill System Notification_`;
 
     const url = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
 

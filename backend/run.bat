@@ -1,8 +1,8 @@
 @echo off
-title SHARMILA RICE MILL - FASTAPI BACKEND
+title SARAVANAN RICE MILL - FASTAPI BACKEND
 cd /d "%~dp0"
 echo ========================================================
-echo   STARTING SHARMILA RICE MILL BACKEND (FASTAPI)
+echo   STARTING SARAVANAN RICE MILL BACKEND (FASTAPI)
 echo ========================================================
 echo.
 if exist venv\Scripts\python.exe (

@@ -12,7 +12,8 @@ def _load_secret_key() -> str:
 
     # Keep a stable random key on this backend so users can stay signed in
     # across restarts without shipping the signing secret in the source code.
-    key_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".secret_key")
+    data_dir = os.getenv("RICE_MILL_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
+    key_file = os.path.join(data_dir, ".secret_key")
     try:
         with open(key_file, "r", encoding="utf-8") as secret_file:
             existing_key = secret_file.read().strip()
@@ -22,6 +23,7 @@ def _load_secret_key() -> str:
         pass
 
     generated_key = secrets.token_urlsafe(48)
+    os.makedirs(os.path.dirname(key_file), exist_ok=True)
     try:
         with open(key_file, "x", encoding="utf-8") as secret_file:
             secret_file.write(generated_key)

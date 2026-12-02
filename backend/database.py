@@ -7,7 +7,9 @@ from sqlalchemy.orm import declarative_base, sessionmaker
 from auth import verify_token
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_FILE = os.path.join(BASE_DIR, "database.db")
+DATA_DIR = os.getenv("RICE_MILL_DATA_DIR") or BASE_DIR
+os.makedirs(DATA_DIR, exist_ok=True)
+DB_FILE = os.path.join(DATA_DIR, "database.db")
 DATABASE_URL = f"sqlite:///{DB_FILE}"
 
 engine = create_engine(
@@ -24,7 +26,7 @@ SessionLocal = sessionmaker(
 Base = declarative_base()
 
 
-TENANT_DIR = os.path.join(BASE_DIR, "tenant_databases")
+TENANT_DIR = os.path.join(DATA_DIR, "tenant_databases")
 _tenant_sessionmakers = {}
 
 

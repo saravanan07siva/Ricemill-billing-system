@@ -1,5 +1,5 @@
 /* =========================================================
-   SHARMILA RICE MILL
+   SARAVANAN RICE MILL
    NEW BILL - BILLING.JS
    FASTAPI + LOCAL STORAGE
    ========================================================= */
@@ -2239,7 +2239,7 @@ async function saveBill() {
 function initializeBillingPage() {
 
     console.log(
-        "SHARMILA RICE MILL - billing.js loaded successfully"
+        "SARAVANAN RICE MILL - billing.js loaded successfully"
     );
 
 
@@ -2514,3 +2514,101 @@ if (
 
 window.initializeBillingPage =
     initializeBillingPage;
+
+
+/* =========================================================
+   MILLING YIELD / RECOVERY CALCULATOR
+   ========================================================= */
+
+function openYieldCalculatorModal() {
+    const modalEl = document.getElementById("millingYieldModal");
+    if (!modalEl) return;
+    let modal = bootstrap.Modal.getInstance(modalEl);
+    if (!modal) modal = new bootstrap.Modal(modalEl);
+    calculateMillingYield();
+    modal.show();
+}
+window.openYieldCalculatorModal = openYieldCalculatorModal;
+
+function updateBagsToTotalKg() {
+    const bags = parseFloat(document.getElementById("yieldBagCount")?.value || 0);
+    const weightPerBag = parseFloat(document.getElementById("yieldBagWeight")?.value || 0);
+    const totalKgInput = document.getElementById("yieldTotalPaddyKg");
+    if (totalKgInput) {
+        totalKgInput.value = (bags * weightPerBag).toFixed(1);
+    }
+    calculateMillingYield();
+}
+window.updateBagsToTotalKg = updateBagsToTotalKg;
+
+function calculateMillingYield() {
+    const paddyType = document.getElementById("yieldPaddyType")?.value || "boiled";
+    const totalPaddy = parseFloat(document.getElementById("yieldTotalPaddyKg")?.value || 0);
+
+    // Standard recovery percentages
+    let ricePct = 66.0;
+    let brokenPct = 4.0;
+    let branPct = 8.5;
+    let huskPct = 21.5;
+
+    if (paddyType === "raw") {
+        ricePct = 64.0;
+        brokenPct = 5.5;
+        branPct = 8.0;
+        huskPct = 22.5;
+    } else if (paddyType === "steam") {
+        ricePct = 67.0;
+        brokenPct = 3.5;
+        branPct = 8.5;
+        huskPct = 21.0;
+    } else if (paddyType === "bpt") {
+        ricePct = 65.5;
+        brokenPct = 4.5;
+        branPct = 8.0;
+        huskPct = 22.0;
+    }
+
+    const riceKg = (totalPaddy * (ricePct / 100)).toFixed(1);
+    const brokenKg = (totalPaddy * (brokenPct / 100)).toFixed(1);
+    const branKg = (totalPaddy * (branPct / 100)).toFixed(1);
+    const huskKg = (totalPaddy * (huskPct / 100)).toFixed(1);
+
+    if (document.getElementById("resRiceKg")) document.getElementById("resRiceKg").innerHTML = `${riceKg} <small class="fs-6">Kg</small>`;
+    if (document.getElementById("resRicePct")) document.getElementById("resRicePct").textContent = `${ricePct}%`;
+
+    if (document.getElementById("resBrokenKg")) document.getElementById("resBrokenKg").innerHTML = `${brokenKg} <small class="fs-6">Kg</small>`;
+    if (document.getElementById("resBrokenPct")) document.getElementById("resBrokenPct").textContent = `${brokenPct}%`;
+
+    if (document.getElementById("resBranKg")) document.getElementById("resBranKg").innerHTML = `${branKg} <small class="fs-6">Kg</small>`;
+    if (document.getElementById("resBranPct")) document.getElementById("resBranPct").textContent = `${branPct}%`;
+
+    if (document.getElementById("resHuskKg")) document.getElementById("resHuskKg").innerHTML = `${huskKg} <small class="fs-6">Kg</small>`;
+    if (document.getElementById("resHuskPct")) document.getElementById("resHuskPct").textContent = `${huskPct}%`;
+}
+window.calculateMillingYield = calculateMillingYield;
+
+function applyYieldToCurrentBill() {
+    const totalPaddy = parseFloat(document.getElementById("yieldTotalPaddyKg")?.value || 0);
+    const riceKg = parseFloat(document.getElementById("resRiceKg")?.innerText || 0);
+
+    const firstItem = document.querySelector(".bill-item");
+    if (firstItem) {
+        const grossInput = firstItem.querySelector(".grossQty");
+        const deductionInput = firstItem.querySelector(".deduction");
+        if (grossInput) {
+            grossInput.value = totalPaddy > 0 ? totalPaddy : "";
+            if (deductionInput) {
+                const diff = Math.max(0, totalPaddy - riceKg);
+                deductionInput.value = diff > 0 ? diff.toFixed(1) : "0";
+            }
+            calculateAmount(grossInput);
+        }
+    }
+
+    const modalEl = document.getElementById("millingYieldModal");
+    if (modalEl) {
+        const modal = bootstrap.Modal.getInstance(modalEl);
+        if (modal) modal.hide();
+    }
+}
+window.applyYieldToCurrentBill = applyYieldToCurrentBill;

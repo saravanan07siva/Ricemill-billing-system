@@ -474,10 +474,10 @@ if (registerForm) {
 
             /* Password validation */
 
-            if (password.length < 4) {
+            if (password.length < 8) {
 
                 showAuthError(
-                    "Password must be at least 4 characters long."
+                    "Password must be at least 8 characters long."
                 );
 
                 return;

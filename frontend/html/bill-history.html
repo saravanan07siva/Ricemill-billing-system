@@ -33,7 +33,7 @@
 
 <link
     rel="stylesheet"
-    href="../css/style.css?v=20261015-footer-bottom"
+    href="../css/style.css?v=20261202-logo-size"
 >
 
 </head>
@@ -52,15 +52,14 @@
 
         <div class="d-flex align-items-center">
 
-            <!-- MOBILE MENU BUTTON -->
+            <!-- MOBILE MENU BUTTON (TOP LEFT) -->
             <button
-                class="btn btn-outline-light d-lg-none me-2"
+                class="btn btn-outline-light d-lg-none me-2 nav-hamburger-btn"
                 type="button"
                 data-bs-toggle="offcanvas"
                 data-bs-target="#dashboardSidebar"
                 aria-controls="dashboardSidebar"
                 aria-label="Open navigation menu"
-                data-bs-toggle="tooltip"
                 title="Open Menu"
             >
                 ☰
@@ -74,26 +73,14 @@
                 title="Go to Home"
             >
                 <img src="../image/saravanan_logo.jpg" alt="Mill Logo" width="30" height="30" class="nav-brand-logo rounded-circle">
-                <span class="mill-name-brand">SHARMILA RICE MILL</span>
+                <span class="mill-name-brand">SARAVANAN RICE MILL</span>
             </a>
 
         </div>
 
 
-        <!-- RIGHT SIDE: D DASHBOARD BUTTON & PROFILE DROPDOWN -->
-        <div class="d-flex align-items-center gap-2">
-
-            <!-- QUICK DASHBOARD "D" BUTTON -->
-            <a
-                href="dashboard.html"
-                class="nav-btn-d"
-                data-bs-toggle="tooltip"
-                data-bs-placement="bottom"
-                title="Go to Dashboard (D)"
-            >
-                <span>🏠</span>
-                <span class="d-letter">D</span>
-            </a>
+        <!-- RIGHT SIDE: PROFILE DROPDOWN -->
+        <div class="d-flex align-items-center gap-2 nav-right-actions">
 
             <!-- PROFILE & SETTINGS DROPDOWN -->
             <div class="dropdown">
@@ -114,7 +101,7 @@
                         <div class="d-flex align-items-center gap-2">
                             <img src="../image/saravanan_logo.jpg" width="36" height="36" class="nav-profile-img rounded-circle flex-shrink-0">
                             <div class="overflow-hidden">
-                                <strong class="d-block text-truncate mill-display-name" style="font-size: 13.5px;">SHARMILA RICE MILL</strong>
+                                <strong class="d-block text-truncate mill-display-name" style="font-size: 13.5px;">SARAVANAN RICE MILL</strong>
                                 <small class="text-muted d-block text-truncate owner-display-name">Owner</small>
                             </div>
                         </div>
@@ -128,6 +115,13 @@
                     <li>
                         <button type="button" class="dropdown-item rounded py-2 d-flex align-items-center gap-2" onclick="openProfileModal()">
                             <span>⚙️</span> <span data-i18n="nav.editProfile">Edit Mill & Profile</span>
+                        </button>
+                    </li>
+
+                    <!-- Backup Database -->
+                    <li>
+                        <button type="button" class="dropdown-item rounded py-2 d-flex align-items-center gap-2" onclick="triggerDatabaseBackup('db')">
+                            <span>💾</span> <span data-i18n="nav.backupDb">Backup Database</span>
                         </button>
                     </li>
 
@@ -178,6 +172,7 @@
             type="button"
             class="btn-close btn-close-white"
             data-bs-dismiss="offcanvas"
+            data-bs-target="#dashboardSidebar"
             aria-label="Close"
         ></button>
 
@@ -185,7 +180,7 @@
 
     <div class="offcanvas-body d-flex flex-column">
 
-    <div class="menu-title">
+    <div class="menu-title d-none d-lg-block">
 
         <h4 data-i18n="menu.title">
             MENU
@@ -339,6 +334,35 @@
             </div>
 
         </a>
+
+
+        <!-- LABOUR ATTENDANCE -->
+
+        <a
+            href="labour.html"
+            class="menu-card"
+        >
+
+            <span class="menu-icon">
+                👷‍♂️
+            </span>
+
+            <div>
+
+                <strong data-i18n="menu.labour.title">
+                    Labour Attendance
+                </strong>
+
+                <small data-i18n="menu.labour.sub">
+                    Automatic IN time &amp; records
+                </small>
+
+            </div>
+
+        </a>
+
+
+
         
 
 
@@ -359,12 +383,12 @@
 
 
     <!-- =================================================
-         PAGE TITLE
+         PAGE TITLE & EXPORT ACTIONS
     ================================================== -->
 
-    <div class="mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
 
-        <h2 class="page-title" data-i18n="billhistory.pageTitle">
+        <h2 class="page-title mb-0" data-i18n="billhistory.pageTitle">
             Bill History
         </h2>
 
@@ -599,16 +623,18 @@
 
 
 
-                <!-- GENERATE -->
+                <!-- GENERATE & PRINT -->
 
                 <div class="col-md-4">
 
-                    <button
-                        type="button"
-                        class="btn btn-success w-100 mt-2"
-                        onclick="printA4Report()" data-i18n="billhistory.printReport">
-                        🖨️ Print A4 Report
-                    </button>
+                    <div class="d-flex gap-2 mt-2">
+                        <button
+                            type="button"
+                            class="btn btn-success flex-fill"
+                            onclick="printA4Report()" data-i18n="billhistory.printReport">
+                            🖨️ Print A4 Report
+                        </button>
+                    </div>
 
                 </div>
 
@@ -813,12 +839,190 @@
 
     <footer class="dashboard-footer" data-i18n="footer.copyright">
 
-        © 2026 Sharmila Rice Mill
+        © 2026 Saravanan Rice Mill
 
     </footer>
 
 
 </main>
+
+
+<!-- =====================================================
+     EDIT BILL MODAL
+====================================================== -->
+<div class="modal fade" id="editBillModal" tabindex="-1" aria-labelledby="editBillModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title fw-bold" id="editBillModalLabel">✏️ Edit Bill Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editBillForm" onsubmit="saveEditedBill(event)">
+                <div class="modal-body p-4">
+                    <input type="hidden" id="editBillId">
+                    <input type="hidden" id="editBillNumberHidden">
+
+                    <div class="d-flex justify-content-between align-items-center mb-3 p-2 bg-light rounded">
+                        <div>
+                            <span class="text-muted small">Bill Number:</span>
+                            <strong class="d-block text-primary" id="editBillNumberDisplay">-</strong>
+                        </div>
+                        <div class="text-end">
+                            <span class="text-muted small">Total Amount:</span>
+                            <strong class="d-block text-dark" id="editBillTotalDisplay">₹0.00</strong>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Customer Name / வாடிக்கையாளர் பெயர்</label>
+                        <input type="text" id="editCustomerName" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Phone Number / தொலைபேசி எண்</label>
+                        <input type="tel" id="editCustomerPhone" class="form-control" placeholder="10-digit mobile number">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Address / முகவரி</label>
+                        <input type="text" id="editCustomerAddress" class="form-control" placeholder="Customer address">
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold small">Paid Amount (₹)</label>
+                            <input type="number" step="0.01" min="0" id="editPaidAmount" class="form-control" oninput="calculateEditBillPending()" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold small">Pending Balance (₹)</label>
+                            <input type="text" id="editPendingAmount" class="form-control bg-light" readonly>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Payment Method</label>
+                        <select id="editPaymentMethod" class="form-select">
+                            <option value="Cash">Cash</option>
+                            <option value="UPI">UPI / GPay / PhonePe</option>
+                            <option value="Card">Card</option>
+                            <option value="Bank">Bank Transfer</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Transaction ID (if UPI/Online)</label>
+                        <input type="text" id="editTransactionId" class="form-control" placeholder="Optional UPI ref">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Notes / குறிப்புகள்</label>
+                        <textarea id="editBillNotes" class="form-control" rows="2" placeholder="Optional notes"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm px-4 fw-bold">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<!-- =====================================================
+     DAY-END CLOSING / CASH DRAWER MODAL
+===================================================== -->
+<div class="modal fade" id="dayClosingModal" tabindex="-1" aria-labelledby="dayClosingModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+            <div class="modal-header bg-dark text-white">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="fs-4">💰</span>
+                    <h5 class="modal-title fw-bold mb-0" id="dayClosingModalLabel">
+                        Day-End Cash Drawer & Closing Summary (கணக்கு முடிவு)
+                    </h5>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 p-3 bg-light rounded-3 border">
+                    <div class="d-flex align-items-center gap-2">
+                        <label class="form-label fw-bold mb-0">Select Date:</label>
+                        <input type="date" class="form-control form-control-sm" id="closingDateInput" onchange="fetchDayClosingSummary(this.value)" style="width: 170px;">
+                    </div>
+                    <div class="text-muted small fw-semibold" id="closingMillHeader">
+                        SARAVANAN RICE MILL
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4 col-sm-6">
+                        <div class="card border-success bg-success-subtle p-3 text-center h-100 shadow-sm">
+                            <div class="small text-success-emphasis fw-bold">💵 Cash in Drawer (ரொக்கம்)</div>
+                            <div class="fs-3 fw-bold text-success my-1" id="closeCashDrawer">₹0.00</div>
+                            <small class="text-muted">Physical cash at counter</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-sm-6">
+                        <div class="card border-primary bg-primary-subtle p-3 text-center h-100 shadow-sm">
+                            <div class="small text-primary-emphasis fw-bold">📱 Online / GPay / Bank (வங்கி)</div>
+                            <div class="fs-3 fw-bold text-primary my-1" id="closeOnlineCollected">₹0.00</div>
+                            <small class="text-muted">UPI / QR / Bank credits</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-sm-12">
+                        <div class="card border-dark bg-light p-3 text-center h-100 shadow-sm">
+                            <div class="small text-dark fw-bold">💰 Total Collected (மொத்த வசூல்)</div>
+                            <div class="fs-3 fw-bold text-dark my-1" id="closeTotalCollected">₹0.00</div>
+                            <small class="text-muted" id="closeCollectedBillsCount">from 0 transactions</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="p-3 border rounded-3 bg-light">
+                            <div class="text-muted small fw-bold">🧾 Total Sales (மொத்த விற்பனை)</div>
+                            <div class="fs-5 fw-bold text-dark mt-1" id="closeTotalSales">₹0.00</div>
+                            <small class="text-muted" id="closeActiveBillsCount">0 active bills</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 border rounded-3 bg-light">
+                            <div class="text-muted small fw-bold">⏳ New Pending Debt (இன்றைய கடன்)</div>
+                            <div class="fs-5 fw-bold text-danger mt-1" id="closeNewPending">₹0.00</div>
+                            <small class="text-muted" id="closePartialCount">0 partial bills</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 border rounded-3 bg-light">
+                            <div class="text-muted small fw-bold">📥 Old Debt Cleared (பழைய பாக்கி வசூல்)</div>
+                            <div class="fs-5 fw-bold text-success mt-1" id="closeOldDebt">₹0.00</div>
+                            <small class="text-muted">Collected from past bills</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold text-secondary small">💬 WhatsApp Summary Message Preview:</label>
+                    <textarea class="form-control font-monospace" id="closeWhatsAppPreview" rows="5" readonly style="font-size: 12px; background: #fdfdfd;"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-0 d-flex justify-content-between flex-wrap gap-2">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-outline-dark btn-sm fw-semibold" onclick="printDayClosingSlip()">
+                        🖨️ Print Closing Slip
+                    </button>
+                    <button type="button" class="btn btn-success btn-sm px-3 fw-bold d-flex align-items-center gap-1" onclick="sendDayClosingWhatsApp()">
+                        <span>💬</span>
+                        <span>Send via WhatsApp</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 
 
@@ -849,14 +1053,14 @@
      BILL HISTORY JS
 ===================================================== -->
 
-<script src="../js/language.js?v=20261015-account-profile-cache"></script>
+<script src="../js/language.js?v=20261125-public-host"></script>
 
 <script
-    src="../js/bill-history.js?v=20261015-account-details"
+    src="../js/bill-history.js?v=20261202-print-total"
 ></script>
 
 
-<script src="../js/mobile-nav.js?v=20261014-4"></script>
+<script src="../js/mobile-nav.js?v=20261202-close-fix"></script>
 </body>
 
 </html>

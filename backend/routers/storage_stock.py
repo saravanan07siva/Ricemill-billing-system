@@ -271,10 +271,10 @@ def send_storage_whatsapp_alert(
     tamil_str = f" ({item.tamil_name})" if item.tamil_name else ""
 
     if item.gross_qty <= 0:
-        header = "🚨 *SHARMILA RICE MILL - STORAGE OUT OF STOCK* 🚨"
+        header = "🚨 *SARAVANAN RICE MILL - STORAGE OUT OF STOCK* 🚨"
         status_line = "❌ *STATUS: ZERO GROSS QUANTITY*"
     else:
-        header = "⚠️ *SHARMILA RICE MILL - LOW GROSS QTY ALERT* ⚠️"
+        header = "⚠️ *SARAVANAN RICE MILL - LOW GROSS QTY ALERT* ⚠️"
         status_line = "⚠️ *STATUS: GROSS QTY REACHED MINIMUM LEVEL*"
 
     godown_str = f"\n🏢 *Location:* {item.godown_location}" if item.godown_location else ""
@@ -288,7 +288,7 @@ def send_storage_whatsapp_alert(
         f"🛑 *Min Gross Qty Threshold:* {item.minimum_gross_qty:.2f} {item.unit}\n"
         f"🔻 *Deficit Required:* {deficit:.2f} {item.unit}\n\n"
         f"⚡ _Please procure or restock paddy bags for storage!_\n"
-        f"🌾 _Sharmila Rice Mill Storage Inventory Alert_"
+        f"🌾 _Saravanan Rice Mill Storage Inventory Alert_"
     )
 
     settings = get_whatsapp_settings(db)

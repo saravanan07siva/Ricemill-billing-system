@@ -55,10 +55,10 @@ def format_stock_alert_message(
     tamil_str = f" ({tamil_name})" if tamil_name else ""
 
     if quantity <= 0:
-        header = "🚨 *SHARMILA RICE MILL - OUT OF STOCK ALERT* 🚨"
+        header = "🚨 *SARAVANAN RICE MILL - OUT OF STOCK ALERT* 🚨"
         status_line = "❌ *STATUS: COMPLETELY OUT OF STOCK*"
     else:
-        header = "⚠️ *SHARMILA RICE MILL - LOW STOCK ALERT* ⚠️"
+        header = "⚠️ *SARAVANAN RICE MILL - LOW STOCK ALERT* ⚠️"
         status_line = "⚠️ *STATUS: BELOW MINIMUM LEVEL*"
 
     msg = (
@@ -69,7 +69,7 @@ def format_stock_alert_message(
         f"🛑 *Minimum Required:* {minimum_stock:.2f} {unit}\n"
         f"🔻 *Deficit / Need:* {deficit:.2f} {unit}\n\n"
         f"⚡ _Please restock this item soon!_\n"
-        f"🌾 _Sharmila Rice Mill System Notification_"
+        f"🌾 _Saravanan Rice Mill System Notification_"
     )
     return msg
 

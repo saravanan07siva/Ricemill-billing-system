@@ -66,8 +66,8 @@ def register(request: schemas.RegisterRequest, db: Session = Depends(get_auth_db
     username = request.username.strip()
     if not username:
         raise HTTPException(status_code=400, detail="Username is required")
-    if len(request.password) < 3:
-        raise HTTPException(status_code=400, detail="Password must be at least 3 characters")
+    if len(request.password) < 8:
+        raise HTTPException(status_code=400, detail="Password must be at least 8 characters")
 
     existing = db.query(models.User).filter(models.User.username == username).first()
     if existing:
@@ -88,7 +88,7 @@ def register(request: schemas.RegisterRequest, db: Session = Depends(get_auth_db
     db.refresh(new_user)
 
     settings_dict = {
-        "mill_name": request.mill_name.strip() if request.mill_name else "SHARMILA RICE MILL",
+        "mill_name": request.mill_name.strip() if request.mill_name else "SARAVANAN RICE MILL",
         "mill_tamil_name": "",
         "owner_name": owner_name,
         "owner_email": request.email.strip() if request.email else "",
@@ -123,8 +123,8 @@ def change_password(
     if not verify_password(request.current_password, user.salt, user.password_hash):
         raise HTTPException(status_code=400, detail="Incorrect current password")
 
-    if len(request.new_password) < 4:
-        raise HTTPException(status_code=400, detail="New password must be at least 4 characters")
+    if len(request.new_password) < 8:
+        raise HTTPException(status_code=400, detail="New password must be at least 8 characters")
 
     new_hash, new_salt = hash_password(request.new_password)
     user.password_hash = new_hash

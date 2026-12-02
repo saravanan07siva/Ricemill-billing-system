@@ -368,6 +368,91 @@
 
 
         /* ==============================
+           PAPER SIZE CONTROLS
+        ============================== */
+
+        .paper-controls {
+            max-width: 520px;
+            margin: 15px auto 12px auto;
+            text-align: center;
+        }
+
+        .paper-controls .btn-group {
+            display: inline-flex;
+            background: #ffffff;
+            padding: 4px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border: 1px solid #dee2e6;
+            gap: 4px;
+        }
+
+        .paper-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            padding: 6px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            color: #495057;
+            transition: all 0.15s ease-in-out;
+        }
+
+        .paper-btn:hover {
+            background: #f1f3f5;
+        }
+
+        .paper-btn.active {
+            background: #0d6efd;
+            color: #ffffff;
+            border-color: #0d6efd;
+            box-shadow: 0 2px 4px rgba(13,110,253,0.3);
+        }
+
+        /* 80mm Thermal Receipt Mode */
+        body.size-80mm .receipt {
+            width: 80mm;
+            max-width: 80mm;
+            font-size: 12.5px;
+            padding: 5mm;
+        }
+        body.size-80mm .print-buttons {
+            width: 80mm;
+            max-width: 80mm;
+        }
+        body.size-80mm .item-name {
+            font-size: 12.5px;
+        }
+        body.size-80mm .bill-title {
+            font-size: 15px;
+        }
+
+        /* A4 Full Invoice Sheet Mode */
+        body.size-a4 .receipt {
+            width: 190mm;
+            max-width: 190mm;
+            font-size: 13.5px;
+            padding: 12mm;
+            border: 1px solid #ced4da;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+            border-radius: 4px;
+        }
+        body.size-a4 .print-buttons {
+            width: 190mm;
+            max-width: 190mm;
+        }
+        body.size-a4 .item-name {
+            font-size: 14px;
+        }
+        body.size-a4 .bill-title {
+            font-size: 18px;
+        }
+        body.size-a4 .mill-name {
+            font-size: 18px;
+        }
+
+        /* ==============================
            PRINT BUTTONS
         ============================== */
 
@@ -427,48 +512,49 @@
 
         @media print {
 
-            @page {
-
-                size: 58mm auto;
-
-                margin: 0;
-
+            .paper-controls,
+            .print-buttons {
+                display: none !important;
             }
 
+            /* Default 58mm POS */
+            @page {
+                size: auto;
+                margin: 0;
+            }
 
             html,
             body {
-
-                width: 58mm;
-
+                width: 100%;
                 margin: 0;
-
                 padding: 0;
-
                 background: white;
-
             }
-
-
-            .print-buttons {
-
-                display: none !important;
-
-            }
-
 
             .receipt {
-
                 width: 58mm;
-
                 max-width: 58mm;
-
-                margin: 0;
-
+                margin: 0 auto;
                 padding: 3mm;
-
                 box-shadow: none;
+                border: none;
+            }
 
+            /* 80mm Print Mode */
+            body.size-80mm .receipt {
+                width: 80mm !important;
+                max-width: 80mm !important;
+                padding: 4mm !important;
+                font-size: 12px !important;
+            }
+
+            /* A4 Print Mode */
+            body.size-a4 .receipt {
+                width: 100% !important;
+                max-width: 180mm !important;
+                padding: 10mm !important;
+                font-size: 13.5px !important;
+                border: none !important;
             }
 
         }
@@ -479,6 +565,44 @@
 
 
 <body>
+
+    <!-- ==============================
+         PAPER SIZE SELECTOR (TOOLBAR)
+    ============================== -->
+
+    <div class="paper-controls">
+        <div class="btn-group" role="group" aria-label="Receipt Paper Size">
+            <button
+                type="button"
+                class="paper-btn active"
+                id="btnSize58"
+                onclick="setReceiptPaperSize('58mm')"
+                title="2-Inch Thermal Roll (58mm)"
+            >
+                🧾 58mm POS (2")
+            </button>
+
+            <button
+                type="button"
+                class="paper-btn"
+                id="btnSize80"
+                onclick="setReceiptPaperSize('80mm')"
+                title="3-Inch Thermal Roll (80mm)"
+            >
+                🧾 80mm POS (3")
+            </button>
+
+            <button
+                type="button"
+                class="paper-btn"
+                id="btnSizeA4"
+                onclick="setReceiptPaperSize('a4')"
+                title="Full A4 Sheet Invoice"
+            >
+                📄 A4 Invoice
+            </button>
+        </div>
+    </div>
 
 
     <!-- ==============================
@@ -495,7 +619,7 @@
 
         <div class="shop-name" id="shopName">
 
-            SHARMILA RICE MILL
+            SARAVANAN RICE MILL
 
         </div>
 
@@ -712,6 +836,16 @@
 
         </button>
 
+        <button
+            type="button"
+            class="whatsapp-share-btn"
+            style="background: #25d366; color: #ffffff; border: none; font-weight: 600; font-size: 14px; padding: 10px 18px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(37,211,102,0.35);"
+            onclick="shareBillViaWhatsApp()"
+            title="Share Bill Receipt via WhatsApp"
+        >
+            💬 Share on WhatsApp
+        </button>
+
 
         <button
             class="back-btn"
@@ -733,6 +867,7 @@
          JS
     ============================== -->
 
+    <script src="../js/language.js?v=20261125-public-host"></script>
     <script src="../js/bill-preview.js?v=20261015-account-tamil"></script>
 
 
