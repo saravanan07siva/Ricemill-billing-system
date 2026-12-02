@@ -2,13 +2,9 @@ services:
   - type: web
     name: saravanan-rice-mill
     runtime: docker
-    plan: starter
+    plan: free
     region: singapore
     healthCheckPath: /health
-    disk:
-      name: rice-mill-data
-      mountPath: /data
-      sizeGB: 1
     envVars:
       - key: RICE_MILL_ENV
         value: production
