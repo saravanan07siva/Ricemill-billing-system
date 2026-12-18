@@ -128,6 +128,28 @@ window.switchAuthTab = switchAuthTab;
 
 
 /* ==========================================
+   PASSWORD VISIBILITY TOGGLE (EYE ICON)
+========================================== */
+
+function togglePasswordVisibility(inputId, button) {
+    const input = document.getElementById(inputId);
+    if (!input || !button) return;
+
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    button.setAttribute("aria-pressed", show ? "true" : "false");
+    button.setAttribute("aria-label", show ? "Hide password" : "Show password");
+
+    const openIcon = button.querySelector(".eye-icon-open");
+    const closedIcon = button.querySelector(".eye-icon-closed");
+    if (openIcon) openIcon.classList.toggle("d-none", show);
+    if (closedIcon) closedIcon.classList.toggle("d-none", !show);
+}
+
+window.togglePasswordVisibility = togglePasswordVisibility;
+
+
+/* ==========================================
    SHOW ERROR
 ========================================== */
 
