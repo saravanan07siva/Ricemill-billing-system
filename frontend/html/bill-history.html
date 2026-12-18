@@ -33,7 +33,7 @@
 
 <link
     rel="stylesheet"
-    href="../css/style.css?v=20261202-logo-size"
+    href="../css/style.css?v=20261210-bill-print-btn"
 >
 
 </head>
@@ -54,7 +54,7 @@
 
             <!-- MOBILE MENU BUTTON (TOP LEFT) -->
             <button
-                class="btn btn-outline-light d-lg-none me-2 nav-hamburger-btn"
+                class="btn btn-outline-light nav-hamburger-btn"
                 type="button"
                 data-bs-toggle="offcanvas"
                 data-bs-target="#dashboardSidebar"
@@ -156,38 +156,13 @@
 ===================================================== -->
 
 <aside
-    class="dashboard-sidebar offcanvas-lg offcanvas-start"
+    class="dashboard-sidebar offcanvas offcanvas-start"
     tabindex="-1"
     id="dashboardSidebar"
-    aria-labelledby="dashboardSidebarLabel"
+    aria-label="Navigation menu"
 >
 
-    <div class="offcanvas-header d-lg-none">
-
-        <h5 class="offcanvas-title text-white" id="dashboardSidebarLabel">
-            Menu
-        </h5>
-
-        <button
-            type="button"
-            class="btn-close btn-close-white"
-            data-bs-dismiss="offcanvas"
-            data-bs-target="#dashboardSidebar"
-            aria-label="Close"
-        ></button>
-
-    </div>
-
     <div class="offcanvas-body d-flex flex-column">
-
-    <div class="menu-title d-none d-lg-block">
-
-        <h4 data-i18n="menu.title">
-            MENU
-            </h4>
-
-
-    </div>
 
 
     <div class="menu-list">
@@ -211,10 +186,6 @@
                 <strong data-i18n="menu.newBill.title">
                     New Bill
                 </strong>
-
-                <small data-i18n="menu.newBill.sub">
-                    Create a new customer bill
-                </small>
 
             </div>
 
@@ -241,10 +212,6 @@
                     Bill History
                 </strong>
 
-                <small data-i18n="menu.billHistory.sub">
-                    View saved bills and reports
-                </small>
-
             </div>
 
         </a>
@@ -270,10 +237,6 @@
                     Rate Management
                 </strong>
 
-                <small data-i18n="menu.rates.sub">
-                    Manage service rates
-                </small>
-
             </div>
 
         </a>
@@ -281,7 +244,7 @@
 
 
         <!-- =================================================
-             STOCK STORAGE
+             PRODUCT
         ================================================== -->
 
         <a
@@ -296,12 +259,8 @@
             <div>
 
                 <strong data-i18n="menu.stock.title">
-                    Stock Storage
+                    Product
                 </strong>
-
-                <small data-i18n="menu.stock.sub">
-                    Manage stock products
-                </small>
 
             </div>
 
@@ -327,10 +286,6 @@
                     Customers &amp; Pending
                 </strong>
 
-                <small data-i18n="menu.customers.sub">
-                    Address book &amp; balances
-                </small>
-
             </div>
 
         </a>
@@ -352,10 +307,6 @@
                 <strong data-i18n="menu.labour.title">
                     Labour Attendance
                 </strong>
-
-                <small data-i18n="menu.labour.sub">
-                    Automatic IN time &amp; records
-                </small>
 
             </div>
 
@@ -630,9 +581,9 @@
                     <div class="d-flex gap-2 mt-2">
                         <button
                             type="button"
-                            class="btn btn-success flex-fill"
+                            class="btn btn-add-item-light flex-fill"
                             onclick="printA4Report()" data-i18n="billhistory.printReport">
-                            🖨️ Print A4 Report
+                            Print Report
                         </button>
                     </div>
 
@@ -1053,14 +1004,14 @@
      BILL HISTORY JS
 ===================================================== -->
 
-<script src="../js/language.js?v=20261125-public-host"></script>
+<script src="../js/language.js?v=20261210-print-report"></script>
 
 <script
     src="../js/bill-history.js?v=20261202-print-total"
 ></script>
 
 
-<script src="../js/mobile-nav.js?v=20261202-close-fix"></script>
+<script src="../js/mobile-nav.js?v=20261210-3line"></script>
 </body>
 
 </html>

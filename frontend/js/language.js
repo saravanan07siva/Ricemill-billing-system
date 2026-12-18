@@ -116,7 +116,7 @@ const translations = {
     "menu.billHistory.sub": { en: " bills and reports", ta: "முந்தைய பில்களைப் பார்க்கவும்" },
     "menu.rates.title": { en: "Rate Management", ta: "கட்டண மேலாண்மை" },
     "menu.rates.sub": { en: "Manage service rates", ta: "சேவை கட்டணங்களை நிர்வகிக்கவும்" },
-    "menu.stock.title": { en: "Stock Storage", ta: "இருப்பு மேலாண்மை" },
+    "menu.stock.title": { en: "Product", ta: "பொருட்கள்" },
     "menu.stock.sub": { en: "Manage stock products", ta: "இருப்பை நிர்வகிக்கவும்" },
     "menu.customers.title": { en: "Customers & Pending", ta: "கடன் பாக்கி" },
     "menu.customers.sub": { en: "balance reminders", ta: " பாக்கி நினைவூட்டல்" },
@@ -130,7 +130,7 @@ const translations = {
     // ---------- Labour Attendance Translations ----------
     "labour.pageTitle": { en: "Labour Attendance", ta: "தொழிலாளர் வருகை" },
     "labour.subtitle": { en: "Automatic device-time check-in and daily wage attendance records • Saravanan Rice Mill", ta: "தானியங்கி சாதன நேர வருகைப் பதிவு மற்றும் தினசரி கூலி கணக்கு" },
-    "labour.btnAddLabour": { en: "Register New Labour / Worker", ta: "➕ புதிய பணியாளர் பதிவு" },
+    "labour.btnAddLabour": { en: "Register New Labour", ta: "புதிய பணியாளர் பதிவு" },
     "labour.punchCardTitle": { en: "Automatic Labour Check-IN", ta: "தொழிலாளர் நேரடி வருகைப் பதிவு" },
     "labour.cardAttendanceTitle": { en: "Labour Attendance", ta: "தொழிலாளர் வருகைப் பதிவு" },
     "labour.lblSearch": { en: "Search Labour", ta: "தொழிலாளர் தேடல்" },
@@ -139,7 +139,7 @@ const translations = {
     "labour.selectHint": { en: "Select the labour to automatically stamp their IN arrival time.", ta: "வருகை நேரத்தைப் பதிய தொழிலாளரைத் தேர்வு செய்யவும்." },
     "labour.btnInText": { en: "RECORD IN TIME", ta: "RECORD IN TIME (உள்நுழைவு)" },
     "labour.btnOutText": { en: "RECORD OUT TIME", ta: "RECORD OUT TIME (வெளியேறுதல்)" },
-    "labour.metricTotalWorkers": { en: "Registered Workers (Total Labour)", ta: "மொத்த தொழிலாளர்கள்" },
+    "labour.metricTotalWorkers": { en: "Total Labour", ta: "மொத்த தொழிலாளர்கள்" },
     "labour.metricPresentToday": { en: "Present Today (IN)", ta: "இன்றைய வருகை (IN)" },
     "labour.metricPendingToday": { en: "Pending Check-in", ta: "வருகை தராதவர்கள்" },
     "labour.tableTitle": { en: "Today's Attendance Records", ta: "இன்றைய வருகைப் பதிவேடு" },
@@ -263,8 +263,8 @@ const translations = {
     "rates.notFound": { en: "No services/items found.", ta: "சேவைகள் / பொருட்கள் எதுவும் இல்லை." },
 
 
-    // ---------- Stock Storage page ----------
-    "stock.pageTitle": { en: "Stock Storage", ta: "இருப்பு மேலாண்மை" },
+    // ---------- Product (Stock) page ----------
+    "stock.pageTitle": { en: "Product", ta: "பொருட்கள்" },
     "stock.subtitle": {
         en: "Manage your rice mill products and stock",
         ta: "உங்கள் அரிசி ஆலை பொருட்கள் மற்றும் இருப்பை நிர்வகிக்கவும்"
@@ -412,7 +412,7 @@ const translations = {
     "billhistory.monthly": { en: "Monthly", ta: "மாதாந்திர" },
     "billhistory.yearly": { en: "Yearly", ta: "ஆண்டு" },
     "billhistory.selectDate": { en: "Select Date", ta: "தேதியைத் தேர்ந்தெடுக்கவும்" },
-    "billhistory.printReport": { en: "🖨️ Print A4 Report", ta: "🖨️ A4 அறிக்கையை அச்சிடு" },
+    "billhistory.printReport": { en: "Print Report", ta: "அறிக்கையை அச்சிடு" },
     "billhistory.btnExportExcel": { en: "📊 Export Excel", ta: "📊 எக்செல் பதிவிறக்கு" },
     "billhistory.btnDayClosing": { en: "💰 Day-End Closing", ta: "💰 கணக்கு முடிவு (Cash Drawer)" },
     "billhistory.totalBills": { en: "Total Bills", ta: "மொத்த பில்கள்" },
@@ -1001,17 +1001,17 @@ function injectMillProfileModal() {
     modal.setAttribute("aria-hidden", "true");
 
     modal.innerHTML = `
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow-lg" style="border-radius: 18px; overflow: hidden;">
-                <div class="modal-header text-white" style="background: linear-gradient(135deg, #15803d, #166534);">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; max-height: calc(100dvh - 1.5rem);">
+                <div class="modal-header text-white" style="background: linear-gradient(135deg, #15803d, #166534); flex-shrink: 0;">
                     <div class="d-flex align-items-center gap-2">
                         <img src="../image/favicon_circle.png" width="30" height="30" class="rounded-circle">
                         <h5 class="modal-title fw-bold mb-0" id="millProfileModalLabel">🌾 Rice Mill Setup & Profile</h5>
                     </div>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <form id="millProfileForm" onsubmit="handleSaveMillProfile(event)">
-                    <div class="modal-body p-4">
+                <form id="millProfileForm" onsubmit="handleSaveMillProfile(event)" style="display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden; margin: 0;">
+                    <div class="modal-body p-3 p-sm-4" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;">
                         <p class="text-muted small mb-3">Please provide your Rice Mill and contact details to customize your billing system.</p>
                         
                         <div class="mb-3">
@@ -1060,9 +1060,9 @@ function injectMillProfileModal() {
                             </div>
                         </div>
                     </div>
-                    <div class="modal-footer bg-light border-0 p-3">
+                    <div class="modal-footer bg-light border-0 p-3" style="flex-shrink: 0;">
                         <button type="button" class="btn btn-secondary btn-sm px-3" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-success btn-sm px-4 fw-bold">Save & Apply</button>
+                        <button type="submit" class="btn btn-success btn-sm px-4 fw-bold">Save</button>
                     </div>
                 </form>
             </div>
@@ -1073,6 +1073,10 @@ function injectMillProfileModal() {
 }
 
 function openProfileModal() {
+    const profileToggle = document.getElementById("navProfileDropdown");
+    if (profileToggle && typeof bootstrap !== "undefined" && bootstrap.Dropdown) {
+        bootstrap.Dropdown.getOrCreateInstance(profileToggle).hide();
+    }
     injectMillProfileModal();
     const settings = getMillSettings();
 
@@ -1222,6 +1226,22 @@ function initSidebarScrollHandling() {
     }, { passive: true });
 }
 
+function handleOutsideProfileDropdown(event) {
+    const toggle = document.getElementById("navProfileDropdown");
+    if (!toggle) return;
+    const menu = toggle.parentElement?.querySelector(".nav-profile-menu");
+    if (!menu || !menu.classList.contains("show")) return;
+    if (toggle.contains(event.target) || menu.contains(event.target)) return;
+
+    if (typeof bootstrap !== "undefined" && bootstrap.Dropdown) {
+        bootstrap.Dropdown.getOrCreateInstance(toggle).hide();
+    } else {
+        menu.classList.remove("show");
+        toggle.classList.remove("show");
+        toggle.setAttribute("aria-expanded", "false");
+    }
+}
+
 // Attach to DOMContentLoaded
 document.addEventListener("DOMContentLoaded", function() {
     applyMillBranding();
@@ -1229,4 +1249,6 @@ document.addEventListener("DOMContentLoaded", function() {
     checkFirstVisitSetup();
     initGlobalTooltips();
     initSidebarScrollHandling();
+    document.addEventListener("click", handleOutsideProfileDropdown);
+    document.addEventListener("touchstart", handleOutsideProfileDropdown, { passive: true });
 });

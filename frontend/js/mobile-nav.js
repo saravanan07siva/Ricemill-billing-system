@@ -1,5 +1,5 @@
-(function initMobileNavigation() {
-    // Mobile navigation uses the top-left Hamburger Menu (☰) drawer (#dashboardSidebar).
+(function initNavigationDrawer() {
+    // Unified 3-line (☰) drawer navigation (#dashboardSidebar) for both laptop/desktop and mobile.
     const existingBottomNav = document.querySelector(".mobile-bottom-nav");
     if (existingBottomNav) {
         existingBottomNav.remove();
@@ -8,7 +8,7 @@
     const sidebar = document.getElementById("dashboardSidebar");
     if (!sidebar) return;
 
-    function closeMobileSidebar() {
+    function closeSidebar() {
         if (typeof bootstrap !== "undefined" && bootstrap.Offcanvas) {
             bootstrap.Offcanvas.getOrCreateInstance(sidebar).hide();
         } else {
@@ -22,7 +22,18 @@
     sidebar.querySelectorAll('[data-bs-dismiss="offcanvas"], .btn-close').forEach(btn => {
         btn.addEventListener("click", function (event) {
             event.preventDefault();
-            closeMobileSidebar();
+            closeSidebar();
         });
     });
+
+    function handleOutsideSidebarClick(event) {
+        if (!sidebar.classList.contains("show")) return;
+        if (event.target.classList && event.target.classList.contains("offcanvas-backdrop")) return;
+        const trigger = event.target.closest('[data-bs-target="#dashboardSidebar"]');
+        if (sidebar.contains(event.target) || trigger) return;
+        closeSidebar();
+    }
+
+    document.addEventListener("click", handleOutsideSidebarClick);
+    document.addEventListener("touchstart", handleOutsideSidebarClick, { passive: true });
 })();

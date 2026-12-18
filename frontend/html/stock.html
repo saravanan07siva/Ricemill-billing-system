@@ -14,7 +14,7 @@
 
 <link rel="icon" type="image/png" href="../image/favicon_circle.png?v=20261015">
 
-<title>Stock Storage</title>
+<title>Product</title>
 
 
 <!-- =====================================================
@@ -33,7 +33,7 @@
 
 <link
     rel="stylesheet"
-    href="../css/style.css?v=20261202-logo-size"
+    href="../css/style.css?v=20261210-product-btn"
 >
 
 
@@ -123,24 +123,20 @@
 
 
     .stock-summary-row .summary-card {
-        border-left: 4px solid transparent;
+        background: #ffffff;
+        border: 0;
         animation: stock-kpi-enter .5s cubic-bezier(.2, .75, .3, 1) both;
     }
 
-    .stock-summary-row > [class*="col-"]:nth-child(1) .summary-card {
-        background: linear-gradient(135deg, #eff6ff, #dbeafe);
-        border-left-color: #2563eb;
+    .stock-summary-row .summary-card h2 {
+        color: #000000 !important;
     }
 
     .stock-summary-row > [class*="col-"]:nth-child(2) .summary-card {
-        background: linear-gradient(135deg, #ecfdf5, #d1fae5);
-        border-left-color: #16a34a;
         animation-delay: 100ms;
     }
 
     .stock-summary-row > [class*="col-"]:nth-child(3) .summary-card {
-        background: linear-gradient(135deg, #fffbeb, #fef3c7);
-        border-left-color: #d97706;
         animation-delay: 200ms;
     }
 
@@ -245,7 +241,7 @@
 
             <!-- MOBILE MENU BUTTON (TOP LEFT) -->
             <button
-                class="btn btn-outline-light d-lg-none me-2 nav-hamburger-btn"
+                class="btn btn-outline-light nav-hamburger-btn"
                 type="button"
                 data-bs-toggle="offcanvas"
                 data-bs-target="#dashboardSidebar"
@@ -350,37 +346,13 @@
 ====================================================== -->
 
 <aside
-    class="dashboard-sidebar offcanvas-lg offcanvas-start"
+    class="dashboard-sidebar offcanvas offcanvas-start"
     tabindex="-1"
     id="dashboardSidebar"
-    aria-labelledby="dashboardSidebarLabel"
+    aria-label="Navigation menu"
 >
 
-    <div class="offcanvas-header d-lg-none">
-
-        <h5 class="offcanvas-title text-white" id="dashboardSidebarLabel">
-            Menu
-        </h5>
-
-        <button
-            type="button"
-            class="btn-close btn-close-white"
-            data-bs-dismiss="offcanvas"
-            data-bs-target="#dashboardSidebar"
-            aria-label="Close"
-        ></button>
-
-    </div>
-
     <div class="offcanvas-body d-flex flex-column">
-
-    <!-- MENU TITLE -->
-
-    <div class="menu-title d-none d-lg-block">
-
-        <h4 data-i18n="menu.title">MENU</h4>
-
-    </div>
 
 
     <div class="menu-list">
@@ -407,10 +379,6 @@
                 <strong data-i18n="menu.newBill.title">
                     New Bill
                 </strong>
-
-                <small data-i18n="menu.newBill.sub">
-                    புதிய பில்
-                </small>
 
             </div>
 
@@ -440,10 +408,6 @@
                     Bill History
                 </strong>
 
-                <small data-i18n="menu.billHistory.sub">
-                    பில் வரலாறு
-                </small>
-
             </div>
 
         </a>
@@ -472,10 +436,6 @@
                     Rate Management
                 </strong>
 
-                <small data-i18n="menu.rates.sub">
-                    கட்டண மேலாண்மை
-                </small>
-
             </div>
 
         </a>
@@ -483,7 +443,7 @@
 
 
         <!-- =============================================
-             STOCK STORAGE - ACTIVE
+             PRODUCT - ACTIVE
         ============================================== -->
 
         <a
@@ -501,12 +461,8 @@
             <div>
 
                 <strong data-i18n="menu.stock.title">
-                    Stock Storage
+                    Product
                 </strong>
-
-                <small data-i18n="menu.stock.sub">
-                    இருப்பு மேலாண்மை
-                </small>
 
             </div>
 
@@ -532,10 +488,6 @@
                     Customers &amp; Pending
                 </strong>
 
-                <small data-i18n="menu.customers.sub">
-                    Address book &amp; balances
-                </small>
-
             </div>
 
         </a>
@@ -555,10 +507,6 @@
                 <strong data-i18n="menu.labour.title">
                     Labour Attendance
                 </strong>
-
-                <small data-i18n="menu.labour.sub">
-                    Automatic IN time &amp; records
-                </small>
 
             </div>
 
@@ -597,7 +545,7 @@
 
             <h2 class="page-title mb-1" data-i18n="stock.pageTitle">
 
-                Stock Storage
+                Product
 
             </h2>
 
@@ -610,7 +558,7 @@
 
         <button
             type="button"
-            class="btn btn-dark"
+            class="btn btn-add-item-light"
             data-bs-toggle="modal"
             data-bs-target="#addStockModal"
             onclick="prepareAddProduct()"
@@ -1291,13 +1239,13 @@
      STOCK JS
 ====================================================== -->
 
-<script src="../js/language.js?v=20261125-public-host"></script>
+<script src="../js/language.js?v=20261209-restore"></script>
 
 <script
     src="../js/stock.js"
 ></script>
 
-<script src="../js/mobile-nav.js?v=20261202-close-fix"></script>
+<script src="../js/mobile-nav.js?v=20261210-3line"></script>
 </body>
 
 </html>

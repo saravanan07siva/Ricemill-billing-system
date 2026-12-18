@@ -20,7 +20,7 @@
     rel="stylesheet">
 
 <!-- Common CSS -->
-<link rel="stylesheet" href="../css/style.css?v=20261202-logo-size">
+<link rel="stylesheet" href="../css/style.css?v=20261210-bill-btns">
 
 <style>
     /* Keep this dialog visibly below the fixed top navigation. */
@@ -65,7 +65,7 @@
 
             <!-- MOBILE MENU BUTTON (TOP LEFT) -->
             <button
-                class="btn btn-outline-light d-lg-none me-2 nav-hamburger-btn"
+                class="btn btn-outline-light nav-hamburger-btn"
                 type="button"
                 data-bs-toggle="offcanvas"
                 data-bs-target="#dashboardSidebar"
@@ -169,35 +169,13 @@
 ========================================= -->
 
 <aside
-    class="dashboard-sidebar offcanvas-lg offcanvas-start"
+    class="dashboard-sidebar offcanvas offcanvas-start"
     tabindex="-1"
     id="dashboardSidebar"
-    aria-labelledby="dashboardSidebarLabel"
+    aria-label="Navigation menu"
 >
 
-    <div class="offcanvas-header d-lg-none">
-
-        <h5 class="offcanvas-title text-white" id="dashboardSidebarLabel">
-            Menu
-        </h5>
-
-        <button
-            type="button"
-            class="btn-close btn-close-white"
-            data-bs-dismiss="offcanvas"
-            data-bs-target="#dashboardSidebar"
-            aria-label="Close"
-        ></button>
-
-    </div>
-
     <div class="offcanvas-body d-flex flex-column">
-
-    <div class="menu-title d-none d-lg-block">
-
-        <h4 data-i18n="menu.title">MENU</h4>
-
-    </div>
 
 
     <div class="menu-list">
@@ -215,10 +193,6 @@
             <div>
 
                 <strong data-i18n="menu.newBill.title">New Bill</strong>
-
-                <small data-i18n="menu.newBill.sub">
-                    புதிய பில்
-                </small>
 
             </div>
 
@@ -239,10 +213,6 @@
 
                 <strong data-i18n="menu.billHistory.title">Bill History</strong>
 
-                <small data-i18n="menu.billHistory.sub">
-                    பில் வரலாறு
-                </small>
-
             </div>
 
         </a>
@@ -262,16 +232,12 @@
 
                 <strong data-i18n="menu.rates.title">Rate Management</strong>
 
-                <small data-i18n="menu.rates.sub">
-                    கட்டண மேலாண்மை
-                </small>
-
             </div>
 
         </a>
 
 
-        <!-- Stock Storage -->
+        <!-- Product -->
 
         <a
             href="stock.html"
@@ -283,11 +249,7 @@
 
             <div>
 
-                <strong data-i18n="menu.stock.title">Stock Storage</strong>
-
-                <small data-i18n="menu.stock.sub">
-                    இருப்பு மேலாண்மை
-                </small>
+                <strong data-i18n="menu.stock.title">Product</strong>
 
             </div>
 
@@ -308,10 +270,6 @@
 
                 <strong data-i18n="menu.customers.title">Customers &amp; Pending</strong>
 
-                <small data-i18n="menu.customers.sub">
-                    Address book &amp; balances
-                </small>
-
             </div>
 
         </a>
@@ -328,10 +286,6 @@
             <div>
 
                 <strong data-i18n="menu.labour.title">Labour Attendance</strong>
-
-                <small data-i18n="menu.labour.sub">
-                    Automatic IN time &amp; records
-                </small>
 
             </div>
 
@@ -366,10 +320,6 @@
                 Rate Management
             </h2>
 
-            <p class="text-muted" data-i18n="rates.subtitle">
-                சேவை / பொருள் கட்டண மேலாண்மை
-            </p>
-
         </div>
 
 
@@ -377,7 +327,7 @@
 
         <button
             type="button"
-            class="btn btn-dark"
+            class="btn btn-add-item-light"
             id="addRateBtn"
             data-i18n="rates.addBtn">
 
@@ -661,7 +611,7 @@
      LANGUAGE TOGGLE (English / Tamil)
 ========================================= -->
 
-<script src="../js/language.js?v=20261125-public-host"></script>
+<script src="../js/language.js?v=20261209-restore"></script>
 
 
 <!-- =========================================
@@ -671,7 +621,7 @@
 <script src="../js/rates.js"></script>
 
 
-<script src="../js/mobile-nav.js?v=20261202-close-fix"></script>
+<script src="../js/mobile-nav.js?v=20261210-3line"></script>
 </body>
 
 </html>

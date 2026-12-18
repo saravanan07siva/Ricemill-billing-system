@@ -19,7 +19,7 @@
     <!-- Common CSS -->
     <link
         rel="stylesheet"
-        href="../css/style.css?v=20261202-logo-size"
+        href="../css/style.css?v=20261210-customers-ui"
     >
 
     <style>
@@ -43,17 +43,11 @@
         @media (prefers-reduced-motion: reduce) {
             .kpi-card-custom { animation: none; transition: none; }
         }
-        .kpi-pending-danger {
-            background: linear-gradient(135deg, #fff1f2, #ffe4e6);
-            border-left: 5px solid #e11d48;
-        }
-        .kpi-customers-primary {
-            background: linear-gradient(135deg, #eff6ff, #dbeafe);
-            border-left: 5px solid #1d4ed8;
-        }
+        .kpi-pending-danger,
+        .kpi-customers-primary,
         .kpi-count-warning {
-            background: linear-gradient(135deg, #fffbeb, #fef3c7);
-            border-left: 5px solid #d97706;
+            background: #ffffff;
+            border: none;
         }
         .filter-tab-btn {
             border-radius: 24px;
@@ -179,7 +173,7 @@
 
             <!-- MOBILE MENU BUTTON (TOP LEFT) -->
             <button
-                class="btn btn-outline-light d-lg-none me-2 nav-hamburger-btn"
+                class="btn btn-outline-light nav-hamburger-btn"
                 type="button"
                 data-bs-toggle="offcanvas"
                 data-bs-target="#dashboardSidebar"
@@ -281,33 +275,13 @@
 ====================================================== -->
 
 <aside
-    class="dashboard-sidebar offcanvas-lg offcanvas-start"
+    class="dashboard-sidebar offcanvas offcanvas-start"
     tabindex="-1"
     id="dashboardSidebar"
-    aria-labelledby="dashboardSidebarLabel"
+    aria-label="Navigation menu"
 >
 
-    <div class="offcanvas-header d-lg-none">
-
-        <h5 class="offcanvas-title text-white" id="dashboardSidebarLabel">
-            Menu
-        </h5>
-
-        <button
-            type="button"
-            class="btn-close btn-close-white"
-            data-bs-dismiss="offcanvas"
-            data-bs-target="#dashboardSidebar"
-            aria-label="Close"
-        ></button>
-
-    </div>
-
     <div class="offcanvas-body d-flex flex-column">
-
-        <div class="menu-title d-none d-lg-block">
-            <h4 data-i18n="menu.title">MENU</h4>
-        </div>
 
         <div class="menu-list">
 
@@ -316,7 +290,6 @@
                 <span class="menu-icon">🧾</span>
                 <div>
                     <strong data-i18n="menu.newBill.title">New Bill</strong>
-                    <small data-i18n="menu.newBill.sub">Create a new customer bill</small>
                 </div>
             </a>
 
@@ -325,7 +298,6 @@
                 <span class="menu-icon">📋</span>
                 <div>
                     <strong data-i18n="menu.billHistory.title">Bill History</strong>
-                    <small data-i18n="menu.billHistory.sub">View saved bills and reports</small>
                 </div>
             </a>
 
@@ -334,16 +306,14 @@
                 <span class="menu-icon">💰</span>
                 <div>
                     <strong data-i18n="menu.rates.title">Rate Management</strong>
-                    <small data-i18n="menu.rates.sub">Manage service rates</small>
                 </div>
             </a>
 
-            <!-- STOCK STORAGE -->
+            <!-- PRODUCT -->
             <a href="stock.html" class="menu-card">
                 <span class="menu-icon">📦</span>
                 <div>
-                    <strong data-i18n="menu.stock.title">Stock Storage</strong>
-                    <small data-i18n="menu.stock.sub">Manage stock products</small>
+                    <strong data-i18n="menu.stock.title">Product</strong>
                 </div>
             </a>
 
@@ -352,7 +322,6 @@
                 <span class="menu-icon">👥</span>
                 <div>
                     <strong data-i18n="menu.customers.title">Customers & Pending</strong>
-                    <small data-i18n="menu.customers.sub">Address book & balances</small>
                 </div>
             </a>
 
@@ -361,7 +330,6 @@
                 <span class="menu-icon">👷‍♂️</span>
                 <div>
                     <strong data-i18n="menu.labour.title">Labour Attendance</strong>
-                    <small data-i18n="menu.labour.sub">Automatic IN time & records</small>
                 </div>
             </a>
 
@@ -404,7 +372,7 @@
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <span class="text-muted small text-uppercase fw-bold" data-i18n="customers.cardTotalPending">Total Pending Balance</span>
-                        <h3 class="mb-0 mt-1 fw-bold text-danger" id="kpiTotalPending">₹0.00</h3>
+                        <h3 class="mb-0 mt-1 fw-bold text-dark" id="kpiTotalPending">₹0.00</h3>
                     </div>
                     <span style="font-size: 2.4rem;"></span>
                 </div>
@@ -417,7 +385,7 @@
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <span class="text-muted small text-uppercase fw-bold" data-i18n="customers.cardPendingCustomers">Customers with Pending</span>
-                        <h3 class="mb-0 mt-1 fw-bold text-warning-emphasis" id="kpiPendingCount">0</h3>
+                        <h3 class="mb-0 mt-1 fw-bold text-dark" id="kpiPendingCount">0</h3>
                     </div>
                     <span style="font-size: 2.4rem;"></span>
                 </div>
@@ -430,7 +398,7 @@
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <span class="text-muted small text-uppercase fw-bold" data-i18n="customers.cardTotalCustomers">Total Customers</span>
-                        <h3 class="mb-0 mt-1 fw-bold text-primary" id="kpiTotalCount">0</h3>
+                        <h3 class="mb-0 mt-1 fw-bold text-dark" id="kpiTotalCount">0</h3>
                     </div>
                     <span style="font-size: 2.4rem;"></span>
                 </div>
@@ -472,11 +440,10 @@
 
                     <button
                         type="button"
-                        class="btn btn-outline-dark btn-sm d-flex align-items-center gap-1 shadow-sm px-3 py-1 fw-semibold ms-1"
+                        class="btn btn-sm btn-add-item-light d-flex align-items-center justify-content-center px-3 py-1 fw-semibold ms-1"
                         onclick="printA4CustomerReport()"
                         title="Print A4 Customer Report"
                     >
-                        <span>🖨️</span>
                         <span>A4 Report</span>
                     </button>
                 </div>
@@ -750,14 +717,14 @@
      LANGUAGE & GLOBAL ALERTS
 ====================================================== -->
 
-<script src="../js/language.js?v=20261125-public-host"></script>
+<script src="../js/language.js?v=20261209-restore"></script>
 
 <!-- =====================================================
      CUSTOMERS JS
 ====================================================== -->
 
 <script src="../js/customers.js?v=20261202-tab-persist"></script>
-<script src="../js/mobile-nav.js?v=20261202-close-fix"></script>
+<script src="../js/mobile-nav.js?v=20261210-3line"></script>
     
 </body>
 

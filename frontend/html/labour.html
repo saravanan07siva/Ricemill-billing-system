@@ -11,10 +11,11 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <!-- COMMON APP CSS -->
-    <link rel="stylesheet" href="../css/style.css?v=20261202-logo-size">
+    <link rel="stylesheet" href="../css/style.css?v=20261210-labour-ui">
 
     <style>
         .kpi-metric-card {
+            background: #ffffff;
             border: 0;
             border-radius: 12px;
             box-shadow: 0 3px 12px rgba(15, 23, 42, 0.08);
@@ -26,61 +27,70 @@
             transform: translateY(-3px);
             box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
         }
-        .kpi-metric-card::before {
-            content: "";
-            position: absolute;
-            left: 0;
-            top: 0;
-            bottom: 0;
-            width: 5px;
+
+        #labourSearchInput,
+        #labourSelect {
+            height: 48px;
+            min-height: 48px;
         }
-        .kpi-primary::before { background: #2563eb; }
-        .kpi-success::before { background: #16a34a; }
-        .kpi-warning::before { background: #d97706; }
 
         .btn-record-in {
-            background: linear-gradient(135deg, #16a34a, #15803d);
-            border: 0;
-            color: white;
-            font-size: 1.05rem;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #0f172a;
+            height: 48px;
+            min-height: 48px;
+            font-size: 0.9rem;
             font-weight: 700;
-            padding: 12px 24px;
+            padding: 0 12px;
+            white-space: nowrap;
             border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
             transition: all 0.2s ease;
         }
-        .btn-record-in:hover {
-            background: linear-gradient(135deg, #15803d, #166534);
+        .btn-record-in:hover,
+        .btn-record-in:focus {
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            border-color: #15803d;
             transform: translateY(-2px);
             box-shadow: 0 6px 16px rgba(22, 163, 74, 0.4);
-            color: white;
+            color: #ffffff;
         }
         .btn-record-in:disabled {
-            background: #94a3b8;
+            background: #f8fafc;
+            border-color: #e2e8f0;
+            color: #94a3b8;
             cursor: not-allowed;
             transform: none;
             box-shadow: none;
         }
 
         .btn-record-out {
-            background: linear-gradient(135deg, #dc2626, #b91c1c);
-            border: 0;
-            color: white;
-            font-size: 1.05rem;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #0f172a;
+            height: 48px;
+            min-height: 48px;
+            font-size: 0.9rem;
             font-weight: 700;
-            padding: 12px 24px;
+            padding: 0 12px;
+            white-space: nowrap;
             border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
             transition: all 0.2s ease;
         }
-        .btn-record-out:hover {
-            background: linear-gradient(135deg, #b91c1c, #991b1b);
+        .btn-record-out:hover,
+        .btn-record-out:focus {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            border-color: #b91c1c;
             transform: translateY(-2px);
             box-shadow: 0 6px 16px rgba(220, 38, 38, 0.4);
-            color: white;
+            color: #ffffff;
         }
         .btn-record-out:disabled {
-            background: #94a3b8;
+            background: #f8fafc;
+            border-color: #e2e8f0;
+            color: #94a3b8;
             cursor: not-allowed;
             transform: none;
             box-shadow: none;
@@ -209,8 +219,9 @@
         }
 
         .attendance-table-cover {
-            background-color: #000000;
-            color: #ffffff;
+            background-color: #ffffff;
+            color: #0f172a;
+            border-bottom: 1px solid #e2e8f0;
             padding: 16px 20px;
             display: flex;
             flex-wrap: wrap;
@@ -219,20 +230,42 @@
             gap: 12px;
         }
 
-        .attendance-table-cover h5,
+        .attendance-table-cover h5 {
+            color: #0f172a;
+        }
+
         .attendance-table-cover .badge {
             color: #ffffff;
         }
 
-        .attendance-table-cover .btn-outline-light {
-            border-color: rgba(255, 255, 255, 0.65);
-            color: #ffffff;
-        }
-
-        .attendance-table-cover .btn-outline-light:hover {
-            background-color: #ffffff;
-            color: #000000;
-            border-color: #ffffff;
+        @media (max-width: 767.98px) {
+            #kpiRowTop {
+                --bs-gutter-x: .5rem;
+                --bs-gutter-y: .5rem;
+            }
+            #kpiRowTop > [class*="col-"] {
+                padding-left: calc(var(--bs-gutter-x) * .5);
+                padding-right: calc(var(--bs-gutter-x) * .5);
+            }
+            #kpiRowTop .kpi-metric-card {
+                padding: 10px 7px !important;
+                border-radius: 10px;
+                margin-bottom: 0 !important;
+            }
+            #kpiRowTop .kpi-metric-card .text-uppercase {
+                font-size: .56rem !important;
+                line-height: 1.15;
+                display: block;
+            }
+            #kpiRowTop .kpi-metric-card .h2 {
+                font-size: 1.05rem !important;
+                line-height: 1.15;
+                margin: 4px 0 !important;
+            }
+            #kpiRowTop .kpi-metric-card .small.text-muted {
+                font-size: .55rem !important;
+                line-height: 1.15;
+            }
         }
     </style>
 </head>
@@ -247,7 +280,7 @@
         <div class="d-flex align-items-center">
             <!-- MOBILE MENU BUTTON (TOP LEFT) -->
             <button
-                class="btn btn-outline-light d-lg-none me-2 nav-hamburger-btn"
+                class="btn btn-outline-light nav-hamburger-btn"
                 type="button"
                 data-bs-toggle="offcanvas"
                 data-bs-target="#dashboardSidebar"
@@ -326,16 +359,9 @@
 <!-- =====================================================
      SIDEBAR
 ===================================================== -->
-<aside class="dashboard-sidebar offcanvas-lg offcanvas-start no-print" tabindex="-1" id="dashboardSidebar" aria-labelledby="dashboardSidebarLabel">
-    <div class="offcanvas-header d-lg-none">
-        <h5 class="offcanvas-title text-white" id="dashboardSidebarLabel">Menu</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#dashboardSidebar" aria-label="Close"></button>
-    </div>
+<aside class="dashboard-sidebar offcanvas offcanvas-start no-print" tabindex="-1" id="dashboardSidebar" aria-label="Navigation menu">
 
     <div class="offcanvas-body d-flex flex-column">
-        <div class="menu-title d-none d-lg-block">
-            <h4 data-i18n="menu.title">MENU</h4>
-        </div>
 
         <div class="menu-list">
             <!-- NEW BILL -->
@@ -343,7 +369,6 @@
                 <span class="menu-icon">🧾</span>
                 <span>
                     <strong data-i18n="menu.newBill.title">New Bill</strong>
-                    <small data-i18n="menu.newBill.sub">Create a new bill</small>
                 </span>
             </a>
 
@@ -352,7 +377,6 @@
                 <span class="menu-icon">📋</span>
                 <span>
                     <strong data-i18n="menu.billHistory.title">Bill History</strong>
-                    <small data-i18n="menu.billHistory.sub">View previous bills</small>
                 </span>
             </a>
 
@@ -361,16 +385,14 @@
                 <span class="menu-icon">💰</span>
                 <span>
                     <strong data-i18n="menu.rates.title">Rate Management</strong>
-                    <small data-i18n="menu.rates.sub">Manage service rates</small>
                 </span>
             </a>
 
-            <!-- STOCK STORAGE -->
+            <!-- PRODUCT -->
             <a href="stock.html" class="menu-card">
                 <span class="menu-icon">📦</span>
                 <span>
-                    <strong data-i18n="menu.stock.title">Stock Storage</strong>
-                    <small data-i18n="menu.stock.sub">Manage stock</small>
+                    <strong data-i18n="menu.stock.title">Product</strong>
                 </span>
             </a>
 
@@ -379,7 +401,6 @@
                 <span class="menu-icon">👥</span>
                 <span>
                     <strong data-i18n="menu.customers.title">Customers & Pending</strong>
-                    <small data-i18n="menu.customers.sub">Address book & balances</small>
                 </span>
             </a>
 
@@ -388,7 +409,6 @@
                 <span class="menu-icon">👷‍♂️</span>
                 <span>
                     <strong data-i18n="menu.labour.title">Labour Attendance</strong>
-                    <small data-i18n="menu.labour.sub">Automatic IN time & records</small>
                 </span>
             </a>
         </div>
@@ -402,69 +422,57 @@
     <div class="container-fluid p-0">
 
         <!-- HEADER / TITLE BAR -->
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-2 border-bottom no-print">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 no-print">
             <div>
                 <h2 class="fw-bold mb-1 d-flex align-items-center gap-2">
-                    
                     <span data-i18n="labour.pageTitle">Labour Attendance</span>
                 </h2>
-                
-            </div>
-
-            <div class="d-flex gap-2">
-                <button type="button" class="btn btn-dark d-flex align-items-center gap-2 px-3 py-2" onclick="openAddLabourModal()" style="background-color: #000000; border-color: #000000;">
-                    <span>➕</span>
-                    <span data-i18n="labour.btnAddLabour">Register New Labour / Worker</span>
-                </button>
             </div>
         </div>
 
-        <!-- 1. TOP ROW: REGISTERED WORKERS (TOTAL), PRESENT TODAY (IN), PENDING CHECK-IN -->
+        <!-- 1. TOP ROW: TOTAL LABOUR, PRESENT TODAY (IN), PENDING CHECK-IN -->
         <div class="row g-3 mb-4" id="kpiRowTop">
-            <!-- 1. Registered Workers (Total Labour) -->
-            <div class="col-12 col-md-4">
+            <!-- 1. Total Labour -->
+            <div class="col-4">
                 <div class="card p-3 h-100 kpi-metric-card kpi-primary">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <div class="text-muted small fw-bold text-uppercase" data-i18n="labour.metricTotalWorkers">
-                                Registered Workers (Total Labour)
+                                Total Labour
                             </div>
-                            <div class="h2 fw-bold text-primary my-1" id="metricTotalWorkers">0</div>
-                            <div class="small text-muted">All active mill labours</div>
+                            <div class="h2 fw-bold text-dark my-1" id="metricTotalWorkers">0</div>
                         </div>
-                        <div class="fs-1 text-primary opacity-75"></div>           
+                        <div class="fs-1 opacity-75"></div>           
                     </div>
                 </div>
             </div>
 
             <!-- 2. Present Today (IN) -->
-            <div class="col-12 col-md-4">
+            <div class="col-4">
                 <div class="card p-3 h-100 kpi-metric-card kpi-success">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <div class="text-muted small fw-bold text-uppercase" data-i18n="labour.metricPresentToday">
                                 Present Today (IN)
                             </div>
-                            <div class="h2 fw-bold text-success my-1" id="metricPresentToday">0</div>
-                            <div class="small text-muted">Checked in for today's shift</div>
+                            <div class="h2 fw-bold text-dark my-1" id="metricPresentToday">0</div>
                         </div>
-                        <div class="fs-1 text-success opacity-75"></div>
+                        <div class="fs-1 opacity-75"></div>
                     </div>
                 </div>
             </div>
 
             <!-- 3. Pending Check-in -->
-            <div class="col-12 col-md-4">
+            <div class="col-4">
                 <div class="card p-3 h-100 kpi-metric-card kpi-warning">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <div class="text-muted small fw-bold text-uppercase" data-i18n="labour.metricPendingToday">
                                 Pending Check-in
                             </div>
-                            <div class="h2 fw-bold text-warning my-1" id="metricPendingToday">0</div>
-                            <div class="small text-muted">Not yet stamped IN today</div>
+                            <div class="h2 fw-bold text-dark my-1" id="metricPendingToday">0</div>
                         </div>
-                        <div class="fs-1 text-warning opacity-75"></div>
+                        <div class="fs-1 opacity-75"></div>
                     </div>
                 </div>
             </div>
@@ -474,9 +482,13 @@
         <div class="card p-4 border-0 shadow-sm rounded-3 mb-4 no-print" id="labourAttendanceCard">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
                 <h5 class="fw-bold mb-0 d-flex align-items-center gap-2">
-                    <span>⚡</span>
                     <span data-i18n="labour.cardAttendanceTitle">Labour Attendance</span>
                 </h5>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-add-item-light px-3 py-2" onclick="openAddLabourModal()">
+                        <span data-i18n="labour.btnAddLabour">Register New Labour</span>
+                    </button>
+                </div>
             </div>
 
             <div class="row g-3 align-items-end">
@@ -505,12 +517,10 @@
 
                 <!-- TWO ACTION BUTTONS: RECORD IN TIME & RECORD OUT TIME -->
                 <div class="col-12 col-md-4 d-flex gap-2">
-                    <button type="button" class="btn btn-record-in flex-fill d-flex align-items-center justify-content-center gap-2" id="btnRecordIn" onclick="handlePunchIn()">
-                        <span>🟢</span>
+                    <button type="button" class="btn btn-record-in flex-fill d-flex align-items-center justify-content-center" id="btnRecordIn" onclick="handlePunchIn()">
                         <span data-i18n="labour.btnInText">RECORD IN TIME</span>
                     </button>
-                    <button type="button" class="btn btn-record-out flex-fill d-flex align-items-center justify-content-center gap-2" id="btnRecordOut" onclick="handlePunchOut()">
-                        <span>🔴</span>
+                    <button type="button" class="btn btn-record-out flex-fill d-flex align-items-center justify-content-center" id="btnRecordOut" onclick="handlePunchOut()">
                         <span data-i18n="labour.btnOutText">RECORD OUT TIME</span>
                     </button>
                 </div>
@@ -524,13 +534,11 @@
         <div class="card border-0 shadow-sm rounded-3 no-print attendance-records-card">
             <div class="attendance-table-cover">
                 <h5 class="fw-bold mb-0 d-flex align-items-center gap-2">
-                    <span>📋</span>
                     <span data-i18n="labour.tableTitle">Today's Attendance Records</span>
                     <span class="badge bg-secondary ms-2" id="attendanceCountBadge">0 records</span>
                 </h5>
                 <div class="d-flex gap-2">
-                    <button type="button" class="btn btn-sm btn-outline-light d-flex align-items-center gap-1" onclick="printA4AttendanceReport()">
-                        <span>🖨️</span>
+                    <button type="button" class="btn btn-sm btn-add-item-light d-flex align-items-center px-3 py-1" onclick="printA4AttendanceReport()">
                         <span>Print A4 Report</span>
                     </button>
                 </div>
@@ -538,18 +546,18 @@
 
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
-                    <thead class="table-dark attendance-table-header" style="background-color: #000000 !important; color: #ffffff !important;">
-                        <tr style="background-color: #000000 !important; color: #ffffff !important;">
-                            <th style="width: 60px; background-color: #000000 !important; color: #ffffff !important;">No</th>
-                            <th style="background-color: #000000 !important; color: #ffffff !important;" data-i18n="labour.thWorker">Workers</th>
-                            <th style="background-color: #000000 !important; color: #ffffff !important;" data-i18n="labour.thRole">Designation / Role</th>
-                            <th style="background-color: #000000 !important; color: #ffffff !important;" data-i18n="labour.thDate">Date</th>
-                            <th style="background-color: #000000 !important; color: #ffffff !important;" data-i18n="labour.thInTime">IN Time</th>
-                            <th style="background-color: #000000 !important; color: #ffffff !important;" data-i18n="labour.thOutTime">OUT Time</th>
-                            <th style="background-color: #000000 !important; color: #ffffff !important;">Total Duration</th>
-                            <th style="background-color: #000000 !important; color: #ffffff !important;" data-i18n="labour.thWage">Daily Wage (₹)</th>
-                            <th style="background-color: #000000 !important; color: #ffffff !important;" data-i18n="labour.thStatus">Status</th>
-                            <th style="background-color: #000000 !important; color: #ffffff !important;">Actions</th>
+                    <thead class="table-dark attendance-table-header">
+                        <tr>
+                            <th style="width: 60px;">No</th>
+                            <th data-i18n="labour.thWorker">Workers</th>
+                            <th data-i18n="labour.thRole">Designation / Role</th>
+                            <th data-i18n="labour.thDate">Date</th>
+                            <th data-i18n="labour.thInTime">IN Time</th>
+                            <th data-i18n="labour.thOutTime">OUT Time</th>
+                            <th>Total Duration</th>
+                            <th data-i18n="labour.thWage">Daily Wage (₹)</th>
+                            <th data-i18n="labour.thStatus">Status</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody id="attendanceTableBody">
@@ -688,13 +696,13 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <!-- LANGUAGE TOGGLE -->
-<script src="../js/language.js?v=20261202-labour-row"></script>
+<script src="../js/language.js?v=20261218-total-labour"></script>
 
 <!-- LABOUR JS -->
 <script src="../js/labour.js?v=20261202-print-total"></script>
 
 <!-- MOBILE NAVIGATION -->
-<script src="../js/mobile-nav.js?v=20261202-close-fix"></script>
+<script src="../js/mobile-nav.js?v=20261210-3line"></script>
 
 </body>
 </html>
