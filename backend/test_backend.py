@@ -7,10 +7,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from fastapi.testclient import TestClient
 from main import app
+from database import engine, Base, run_migrations
+import routers.auth as auth_router
 
 client = TestClient(app)
 
 def test_full_backend():
+    run_migrations()
+    Base.metadata.create_all(bind=engine)
     print("==========================================")
     print("STARTING FULL SARAVANAN RICE MILL BACKEND TESTS")
     print("==========================================")
@@ -40,10 +44,11 @@ def test_full_backend():
     # 4b. Auth Register Test
     import time
     test_user = f"user_{int(time.time())}"
+    test_email = f"{test_user}@gmail.com"
     r_reg = client.post("/auth/register", json={
         "mill_name": "SARAVANAN MODERN RICE MILL",
         "owner_name": "Saravanan Test",
-        "email": "saravanan@gmail.com",
+        "email": test_email,
         "phone": "9876543210",
         "username": test_user,
         "password": "mypassword123"
@@ -53,6 +58,50 @@ def test_full_backend():
     assert reg_data["username"] == test_user
     assert "access_token" in reg_data
     print(f"[PASS] 4b. Auth register with new owner and rice mill ({test_user}): OK")
+
+    # 4c. Auth Forgot Password & Email Reset Code Test
+    captured_reset = {}
+    orig_is_smtp = auth_router.is_smtp_configured
+    orig_send_email = auth_router.send_password_reset_email
+    try:
+        auth_router.is_smtp_configured = lambda: True
+
+        def _fake_send(to_email, username, mill_name, reset_code):
+            captured_reset["to"] = to_email
+            captured_reset["username"] = username
+            captured_reset["code"] = reset_code
+
+        auth_router.send_password_reset_email = _fake_send
+
+        r_forgot = client.post("/auth/forgot-password", json={"email": test_email})
+        assert r_forgot.status_code == 200, f"Forgot password failed: {r_forgot.text}"
+        assert captured_reset.get("to") == test_email
+        assert captured_reset.get("username") == test_user
+        assert len(captured_reset.get("code", "")) == 6
+
+        r_bad_reset = client.post("/auth/reset-password", json={
+            "email": test_email,
+            "code": "000000" if captured_reset["code"] != "000000" else "111111",
+            "new_password": "newpassword123"
+        })
+        assert r_bad_reset.status_code == 400
+
+        r_good_reset = client.post("/auth/reset-password", json={
+            "email": test_email,
+            "code": captured_reset["code"],
+            "new_password": "newpassword123"
+        })
+        assert r_good_reset.status_code == 200, f"Reset password failed: {r_good_reset.text}"
+
+        r_new_login = client.post("/auth/login", json={
+            "username": test_user,
+            "password": "newpassword123"
+        })
+        assert r_new_login.status_code == 200, f"Login with reset password failed: {r_new_login.text}"
+        print(f"[PASS] 4c. Forgot password email code & reset ({test_email}): OK")
+    finally:
+        auth_router.is_smtp_configured = orig_is_smtp
+        auth_router.send_password_reset_email = orig_send_email
 
     # 3. Services / Rates
     r = client.get("/services")

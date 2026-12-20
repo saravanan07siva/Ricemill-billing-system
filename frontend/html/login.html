@@ -605,6 +605,16 @@
                         </button>
                     </div>
 
+                    <div class="d-flex justify-content-end mt-1">
+                        <button
+                            type="button"
+                            class="btn btn-link p-0 border-0 auth-toggle-link"
+                            onclick="openForgotPasswordView()"
+                            data-i18n="login.forgotLink">
+                            Forgot Password?
+                        </button>
+                    </div>
+
                 </div>
 
 
@@ -694,6 +704,88 @@
                 <button type="submit" class="submit-btn mt-2" id="regSubmitBtn" data-i18n="login.registerBtn">Create Account &amp; Start</button>
             </form>
 
+            <!-- ======================================
+                 FORGOT PASSWORD / RESET FLOW
+            ====================================== -->
+            <div id="forgotPasswordContainer" class="d-none">
+                <form id="forgotEmailForm">
+                    <p class="text-muted small mb-3" data-i18n="login.forgotDesc">
+                        Enter your registered Email ID. We will send a 6-digit password reset code to your email.
+                    </p>
+                    <div class="mb-3">
+                        <label class="form-label" for="forgotEmail" data-i18n="login.forgotEmailLabel">Registered Email ID</label>
+                        <input type="email" id="forgotEmail" class="form-control" placeholder="name@example.com" data-i18n-placeholder="login.emailPlaceholder" required autocomplete="email">
+                    </div>
+                    <button type="submit" class="submit-btn mt-1" id="forgotSendBtn" data-i18n="login.sendResetBtn">Send Reset Code</button>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <button type="button" class="btn btn-link p-0 border-0 auth-toggle-link" onclick="showResetCodeStep()" data-i18n="login.haveResetCode">Already have code?</button>
+                        <button type="button" class="btn btn-link p-0 border-0 auth-toggle-link" onclick="switchAuthTab('login')" data-i18n="login.backToLogin">← Back to Login</button>
+                    </div>
+                </form>
+
+                <form id="resetPasswordForm" class="d-none">
+                    <div class="mb-2">
+                        <label class="form-label" for="resetEmail" data-i18n="login.forgotEmailLabel">Registered Email ID</label>
+                        <input type="email" id="resetEmail" class="form-control" placeholder="name@example.com" data-i18n-placeholder="login.emailPlaceholder" required autocomplete="email">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label" for="resetCode" data-i18n="login.resetCodeLabel">6-Digit Reset Code</label>
+                        <input type="text" id="resetCode" class="form-control" placeholder="Enter 6-digit code from email" data-i18n-placeholder="login.resetCodePlaceholder" required inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label" for="resetNewPassword" data-i18n="login.newPasswordLabel">New Password</label>
+                        <div class="password-input-wrap">
+                            <input type="password" id="resetNewPassword" class="form-control" placeholder="Minimum 8 characters" data-i18n-placeholder="login.newPasswordPlaceholder" required autocomplete="new-password">
+                            <button
+                                type="button"
+                                class="password-toggle-btn"
+                                onclick="togglePasswordVisibility('resetNewPassword', this)"
+                                aria-label="Show password"
+                                aria-pressed="false"
+                                title="Show / Hide Password">
+                                <svg class="eye-icon-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                                <svg class="eye-icon-closed d-none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="resetConfirmPassword" data-i18n="login.confirmNewPasswordLabel">Confirm New Password</label>
+                        <div class="password-input-wrap">
+                            <input type="password" id="resetConfirmPassword" class="form-control" placeholder="Confirm new password" data-i18n-placeholder="login.confirmNewPasswordPlaceholder" required autocomplete="new-password">
+                            <button
+                                type="button"
+                                class="password-toggle-btn"
+                                onclick="togglePasswordVisibility('resetConfirmPassword', this)"
+                                aria-label="Show password"
+                                aria-pressed="false"
+                                title="Show / Hide Password">
+                                <svg class="eye-icon-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                                <svg class="eye-icon-closed d-none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="submit-btn mt-1" id="resetPasswordBtn" data-i18n="login.resetPasswordBtn">Reset Password</button>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <button type="button" class="btn btn-link p-0 border-0 auth-toggle-link" onclick="openForgotPasswordView()" data-i18n="login.resendCode">Resend Code</button>
+                        <button type="button" class="btn btn-link p-0 border-0 auth-toggle-link" onclick="switchAuthTab('login')" data-i18n="login.backToLogin">← Back to Login</button>
+                    </div>
+                </form>
+            </div>
+
         </div>
 
 
@@ -739,12 +831,12 @@
 
     <!-- Language -->
 
-    <script src="../js/language.js?v=20261125-public-host"></script>
+    <script src="../js/language.js?v=20261220-forgot-pwd"></script>
 
 
     <!-- Login Controller -->
 
-    <script src="../js/login.js?v=20261218-eye-toggle"></script>
+    <script src="../js/login.js?v=20261220-forgot-pwd"></script>
 
 </body>
 

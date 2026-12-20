@@ -62,7 +62,13 @@ if (!window.__riceMillAuthenticatedFetch) {
 
         const headers = new Headers(init.headers || (input instanceof Request ? input.headers : undefined));
         const token = sessionStorage.getItem("riceMillToken");
-        if (token && !routedUrl.includes("/auth/login") && !routedUrl.includes("/auth/register")) {
+        if (
+            token
+            && !routedUrl.includes("/auth/login")
+            && !routedUrl.includes("/auth/register")
+            && !routedUrl.includes("/auth/forgot-password")
+            && !routedUrl.includes("/auth/reset-password")
+        ) {
             headers.set("Authorization", `Bearer ${token}`);
         }
 
@@ -236,6 +242,20 @@ const translations = {
     "login.registerBtn": { en: "Create Account & Start", ta: "கணக்கை உருவாக்கி தொடங்குங்கள்" },
     "login.passwordMismatch": { en: "Passwords do not match!", ta: "கடவுச்சொற்கள் பொருந்தவில்லை!" },
     "login.regSuccess": { en: "Registration successful! Redirecting...", ta: "பதிவு வெற்றிகரமானது! வழிநடத்துகிறது..." },
+    "login.forgotLink": { en: "Forgot Password?", ta: "கடவுச்சொல் மறந்ததா?" },
+    "login.forgotDesc": { en: "Enter your registered Email ID. We will send a 6-digit password reset code to your email.", ta: "உங்கள் பதிவுசெய்யப்பட்ட மின்னஞ்சல் முகவரியை உள்ளிடவும். 6 இலக்க மீட்டமைப்பு குறியீடு அனுப்பப்படும்." },
+    "login.forgotEmailLabel": { en: "Registered Email ID", ta: "பதிவுசெய்யப்பட்ட மின்னஞ்சல்" },
+    "login.sendResetBtn": { en: "Send Reset Code", ta: "மீட்டமைப்பு குறியீட்டை அனுப்பு" },
+    "login.haveResetCode": { en: "Already have code?", ta: "குறியீடு உள்ளதா?" },
+    "login.backToLogin": { en: "← Back to Login", ta: "← உள்நுழைவுக்குத் திரும்பு" },
+    "login.resetCodeLabel": { en: "6-Digit Reset Code", ta: "6 இலக்க மீட்டமைப்பு குறியீடு" },
+    "login.resetCodePlaceholder": { en: "Enter 6-digit code from email", ta: "மின்னஞ்சலில் வந்த 6 இலக்க குறியீட்டை உள்ளிடவும்" },
+    "login.newPasswordLabel": { en: "New Password", ta: "புதிய கடவுச்சொல்" },
+    "login.newPasswordPlaceholder": { en: "Minimum 8 characters", ta: "குறைந்தது 8 எழுத்துக்கள்" },
+    "login.confirmNewPasswordLabel": { en: "Confirm New Password", ta: "புதிய கடவுச்சொல்லை உறுதிப்படுத்தவும்" },
+    "login.confirmNewPasswordPlaceholder": { en: "Confirm new password", ta: "புதிய கடவுச்சொல்லை மீண்டும் உள்ளிடவும்" },
+    "login.resetPasswordBtn": { en: "Reset Password", ta: "கடவுச்சொல்லை மாற்று" },
+    "login.resendCode": { en: "Resend Code", ta: "மீண்டும் குறியீடு அனுப்பு" },
 
 
     // ---------- Index / splash page ----------
@@ -1168,8 +1188,17 @@ async function handleSaveMillProfile(event) {
 window.handleSaveMillProfile = handleSaveMillProfile;
 
 function checkFirstVisitSetup() {
-    // Do not pop up setup modal on login or registration page
-    if (document.getElementById("loginForm") || document.getElementById("registerForm") || window.location.pathname.endsWith("login.html")) {
+    // Do not inject or pop up setup modal on login, registration, index, or bill preview pages
+    const path = (window.location.pathname || "").toLowerCase();
+    if (
+        document.getElementById("loginForm") ||
+        document.getElementById("registerForm") ||
+        path.endsWith("login.html") ||
+        path.endsWith("index.html") ||
+        path.endsWith("bill-preview.html") ||
+        typeof bootstrap === "undefined" ||
+        !bootstrap.Modal
+    ) {
         return;
     }
     injectMillProfileModal();

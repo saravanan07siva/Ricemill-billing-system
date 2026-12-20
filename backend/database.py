@@ -128,6 +128,12 @@ def run_migrations():
     cursor = conn.cursor()
 
     try:
+        # Check users table columns
+        cursor.execute("PRAGMA table_info(users)")
+        users_cols = {row[1] for row in cursor.fetchall()}
+        if users_cols and "email" not in users_cols:
+            cursor.execute("ALTER TABLE users ADD COLUMN email TEXT")
+
         # Check bills table columns
         cursor.execute("PRAGMA table_info(bills)")
         bills_cols = {row[1] for row in cursor.fetchall()}

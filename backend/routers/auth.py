@@ -1,11 +1,15 @@
+import secrets
+from datetime import datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException, Header
+from sqlalchemy import func
 from sqlalchemy.orm import Session
-from typing import Optional, List
+from typing import Optional, List, Tuple
 
-from database import get_auth_db, initialize_tenant_database
+from database import get_auth_db, initialize_tenant_database, _get_tenant_sessionmaker
 import models
 import schemas
 from auth import hash_password, verify_password, create_token, verify_token
+from email_utils import is_smtp_configured, send_password_reset_email
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -75,8 +79,10 @@ def register(request: schemas.RegisterRequest, db: Session = Depends(get_auth_db
 
     pwd_hash, salt = hash_password(request.password)
     owner_name = request.owner_name.strip() if request.owner_name else "Owner"
+    clean_email = request.email.strip().lower() if request.email and request.email.strip() else None
     new_user = models.User(
         username=username,
+        email=clean_email,
         password_hash=pwd_hash,
         salt=salt,
         full_name=owner_name,
@@ -132,6 +138,157 @@ def change_password(
     db.commit()
 
     return {"message": "Password updated successfully"}
+
+
+def _get_mill_name_for_user(user_id: int) -> str:
+    try:
+        db = _get_tenant_sessionmaker(user_id)()
+        try:
+            row = db.query(models.MillSetting).filter(models.MillSetting.key == "mill_name").first()
+            if row and row.value and row.value.strip():
+                return row.value.strip()
+        finally:
+            db.close()
+    except Exception:
+        pass
+    return "SARAVANAN RICE MILL"
+
+
+def _find_user_by_email(email_lower: str, auth_db: Session) -> Tuple[Optional[models.User], str]:
+    user = (
+        auth_db.query(models.User)
+        .filter(func.lower(models.User.email) == email_lower)
+        .first()
+    )
+    if user:
+        return user, _get_mill_name_for_user(user.id)
+
+    # Backfill lookup from tenant mill_settings owner_email for earlier accounts
+    for candidate in auth_db.query(models.User).filter(models.User.is_active == 1).all():
+        try:
+            tdb = _get_tenant_sessionmaker(candidate.id)()
+            try:
+                email_setting = tdb.query(models.MillSetting).filter(
+                    models.MillSetting.key == "owner_email"
+                ).first()
+                if email_setting and (email_setting.value or "").strip().lower() == email_lower:
+                    candidate.email = email_lower
+                    auth_db.commit()
+                    mill_setting = tdb.query(models.MillSetting).filter(
+                        models.MillSetting.key == "mill_name"
+                    ).first()
+                    mill_name = (
+                        mill_setting.value.strip()
+                        if mill_setting and mill_setting.value and mill_setting.value.strip()
+                        else "SARAVANAN RICE MILL"
+                    )
+                    return candidate, mill_name
+            finally:
+                tdb.close()
+        except Exception:
+            continue
+    return None, "SARAVANAN RICE MILL"
+
+
+@router.post("/forgot-password")
+def forgot_password(request: schemas.ForgotPasswordRequest, db: Session = Depends(get_auth_db)):
+    email_lower = (request.email or "").strip().lower()
+    if not email_lower or "@" not in email_lower:
+        raise HTTPException(status_code=400, detail="Please enter a valid email address")
+
+    if not is_smtp_configured():
+        raise HTTPException(
+            status_code=503,
+            detail="Email reset is not configured on the server yet. Please set SMTP_HOST, SMTP_USERNAME, and SMTP_PASSWORD.",
+        )
+
+    user, mill_name = _find_user_by_email(email_lower, db)
+    if user and user.is_active == 1:
+        db.query(models.PasswordResetCode).filter(
+            models.PasswordResetCode.user_id == user.id,
+            models.PasswordResetCode.used == 0,
+        ).update({"used": 1})
+
+        reset_code = f"{secrets.randbelow(1000000):06d}"
+        code_hash, salt = hash_password(reset_code)
+        reset_entry = models.PasswordResetCode(
+            user_id=user.id,
+            email=email_lower,
+            code_hash=code_hash,
+            salt=salt,
+            expires_at=datetime.utcnow() + timedelta(minutes=15),
+            used=0,
+            attempts=0,
+        )
+        db.add(reset_entry)
+        db.commit()
+
+        try:
+            send_password_reset_email(
+                to_email=email_lower,
+                username=user.username,
+                mill_name=mill_name,
+                reset_code=reset_code,
+            )
+        except Exception as exc:
+            reset_entry.used = 1
+            db.commit()
+            raise HTTPException(
+                status_code=502,
+                detail=f"Could not send reset email: {exc}",
+            )
+
+    return {
+        "message": "If an account is registered with that email, a 6-digit reset code has been sent to your mail."
+    }
+
+
+@router.post("/reset-password")
+def reset_password(request: schemas.ResetPasswordRequest, db: Session = Depends(get_auth_db)):
+    email_lower = (request.email or "").strip().lower()
+    code = (request.code or "").strip()
+    new_password = request.new_password or ""
+
+    if not email_lower or "@" not in email_lower:
+        raise HTTPException(status_code=400, detail="Please enter a valid email address")
+    if not code:
+        raise HTTPException(status_code=400, detail="Reset code is required")
+    if len(new_password) < 8:
+        raise HTTPException(status_code=400, detail="New password must be at least 8 characters")
+
+    user, _ = _find_user_by_email(email_lower, db)
+    if not user or user.is_active != 1:
+        raise HTTPException(status_code=400, detail="Invalid or expired reset code")
+
+    reset_entry = (
+        db.query(models.PasswordResetCode)
+        .filter(
+            models.PasswordResetCode.user_id == user.id,
+            models.PasswordResetCode.used == 0,
+        )
+        .order_by(models.PasswordResetCode.id.desc())
+        .first()
+    )
+    if not reset_entry or reset_entry.expires_at < datetime.utcnow():
+        raise HTTPException(status_code=400, detail="Invalid or expired reset code")
+
+    if reset_entry.attempts >= 5:
+        reset_entry.used = 1
+        db.commit()
+        raise HTTPException(status_code=400, detail="Too many failed attempts. Please request a new reset code.")
+
+    if not verify_password(code, reset_entry.salt, reset_entry.code_hash):
+        reset_entry.attempts += 1
+        db.commit()
+        raise HTTPException(status_code=400, detail="Invalid or expired reset code")
+
+    new_hash, new_salt = hash_password(new_password)
+    user.password_hash = new_hash
+    user.salt = new_salt
+    reset_entry.used = 1
+    db.commit()
+
+    return {"message": "Password reset successful. You can now login with your new password."}
 
 
 @router.get("/users", response_model=List[schemas.UserOut])

@@ -374,12 +374,7 @@ function setReceiptPaperSize(size) {
 window.setReceiptPaperSize = setReceiptPaperSize;
 
 function initReceiptPaperSize() {
-    try {
-        const saved = localStorage.getItem("preferredReceiptPaperSize") || "58mm";
-        setReceiptPaperSize(saved);
-    } catch (e) {
-        setReceiptPaperSize("58mm");
-    }
+    setReceiptPaperSize("58mm");
 }
 
 window.addEventListener("DOMContentLoaded", () => {

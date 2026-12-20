@@ -15,7 +15,7 @@
 
     <link
         rel="stylesheet"
-        href="../css/style.css?v=20261015-footer-bottom">
+        href="../css/style.css?v=20261220-bill-clean">
 
     <style>
 
@@ -27,9 +27,13 @@
 
             margin: 0;
 
-            padding: 20px;
+            padding: 20px !important;
 
-            background: #eeeeee;
+            display: block !important;
+
+            min-height: auto !important;
+
+            background: #eeeeee !important;
 
             font-family: Arial, sans-serif;
 
@@ -368,47 +372,8 @@
 
 
         /* ==============================
-           PAPER SIZE CONTROLS
+           RECEIPT PAPER MODES
         ============================== */
-
-        .paper-controls {
-            max-width: 520px;
-            margin: 15px auto 12px auto;
-            text-align: center;
-        }
-
-        .paper-controls .btn-group {
-            display: inline-flex;
-            background: #ffffff;
-            padding: 4px;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-            border: 1px solid #dee2e6;
-            gap: 4px;
-        }
-
-        .paper-btn {
-            background: transparent;
-            border: 1px solid transparent;
-            padding: 6px 14px;
-            font-size: 13px;
-            font-weight: 600;
-            border-radius: 6px;
-            cursor: pointer;
-            color: #495057;
-            transition: all 0.15s ease-in-out;
-        }
-
-        .paper-btn:hover {
-            background: #f1f3f5;
-        }
-
-        .paper-btn.active {
-            background: #0d6efd;
-            color: #ffffff;
-            border-color: #0d6efd;
-            box-shadow: 0 2px 4px rgba(13,110,253,0.3);
-        }
 
         /* 80mm Thermal Receipt Mode */
         body.size-80mm .receipt {
@@ -416,10 +381,6 @@
             max-width: 80mm;
             font-size: 12.5px;
             padding: 5mm;
-        }
-        body.size-80mm .print-buttons {
-            width: 80mm;
-            max-width: 80mm;
         }
         body.size-80mm .item-name {
             font-size: 12.5px;
@@ -438,10 +399,6 @@
             box-shadow: 0 6px 20px rgba(0,0,0,0.08);
             border-radius: 4px;
         }
-        body.size-a4 .print-buttons {
-            width: 190mm;
-            max-width: 190mm;
-        }
         body.size-a4 .item-name {
             font-size: 14px;
         }
@@ -453,58 +410,43 @@
         }
 
         /* ==============================
-           PRINT BUTTONS
+           PRINT BUTTON
         ============================== */
 
         .print-buttons {
-
             width: 58mm;
-
-            max-width: 58mm;
-
-            margin: 15px auto;
-
+            max-width: 100%;
+            margin: 16px auto;
             display: flex;
-
-            gap: 8px;
-
+            justify-content: center;
         }
 
-
-        .print-buttons button {
-
-            flex: 1;
-
-            padding: 10px;
-
-            border: none;
-
-            border-radius: 5px;
-
+        .print-buttons .print-btn {
+            width: 100%;
+            padding: 10px 18px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background-color: #ffffff;
+            color: #0f172a;
             cursor: pointer;
-
-            font-weight: bold;
-
+            font-weight: 600;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
         }
 
-
-        .print-btn {
-
-            background: #198754;
-
-            color: white;
-
+        .print-buttons .print-btn:hover,
+        .print-buttons .print-btn:focus,
+        .print-buttons .print-btn:active {
+            background-color: rgba(54, 162, 235, 0.5);
+            border-color: #36a2eb;
+            color: #0f172a;
+            box-shadow: 0 4px 12px rgba(54, 162, 235, 0.28);
         }
-
-
-        .back-btn {
-
-            background: #212529;
-
-            color: white;
-
-        }
-
 
         /* ==============================
            PRINT
@@ -512,7 +454,6 @@
 
         @media print {
 
-            .paper-controls,
             .print-buttons {
                 display: none !important;
             }
@@ -565,44 +506,6 @@
 
 
 <body>
-
-    <!-- ==============================
-         PAPER SIZE SELECTOR (TOOLBAR)
-    ============================== -->
-
-    <div class="paper-controls">
-        <div class="btn-group" role="group" aria-label="Receipt Paper Size">
-            <button
-                type="button"
-                class="paper-btn active"
-                id="btnSize58"
-                onclick="setReceiptPaperSize('58mm')"
-                title="2-Inch Thermal Roll (58mm)"
-            >
-                🧾 58mm POS (2")
-            </button>
-
-            <button
-                type="button"
-                class="paper-btn"
-                id="btnSize80"
-                onclick="setReceiptPaperSize('80mm')"
-                title="3-Inch Thermal Roll (80mm)"
-            >
-                🧾 80mm POS (3")
-            </button>
-
-            <button
-                type="button"
-                class="paper-btn"
-                id="btnSizeA4"
-                onclick="setReceiptPaperSize('a4')"
-                title="Full A4 Sheet Invoice"
-            >
-                📄 A4 Invoice
-            </button>
-        </div>
-    </div>
 
 
     <!-- ==============================
@@ -822,53 +725,22 @@
 
 
     <!-- ==============================
-         BUTTONS
+         PRINT BUTTON
     ============================== -->
 
     <div class="print-buttons">
-
-
-        <button
-            class="print-btn"
-            onclick="printBill()">
-
+        <button type="button" class="print-btn" onclick="printBill()">
             🖨️ Print Bill
-
         </button>
-
-        <button
-            type="button"
-            class="whatsapp-share-btn"
-            style="background: #25d366; color: #ffffff; border: none; font-weight: 600; font-size: 14px; padding: 10px 18px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(37,211,102,0.35);"
-            onclick="shareBillViaWhatsApp()"
-            title="Share Bill Receipt via WhatsApp"
-        >
-            💬 Share on WhatsApp
-        </button>
-
-
-        <button
-            class="back-btn"
-            onclick="goBack()">
-
-            ← Back
-
-        </button>
-
-
     </div>
 
 
-   
-
-
-    
      <!-- ==============================
          JS
     ============================== -->
 
-    <script src="../js/language.js?v=20261125-public-host"></script>
-    <script src="../js/bill-preview.js?v=20261015-account-tamil"></script>
+    <script src="../js/language.js?v=20261220-bill-clean"></script>
+    <script src="../js/bill-preview.js?v=20261220-bill-clean"></script>
 
 
 </body>

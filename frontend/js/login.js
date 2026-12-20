@@ -16,6 +16,12 @@ const AUTH_LOGIN_URL =
 const AUTH_REGISTER_URL =
     "http://127.0.0.1:8000/auth/register";
 
+const AUTH_FORGOT_URL =
+    "http://127.0.0.1:8000/auth/forgot-password";
+
+const AUTH_RESET_URL =
+    "http://127.0.0.1:8000/auth/reset-password";
+
 
 /* ==========================================
    APPLICATION NAME
@@ -44,6 +50,9 @@ function switchAuthTab(tab) {
     const tabRegisterBtn =
         document.getElementById("tabRegisterBtn");
 
+    const forgotContainer =
+        document.getElementById("forgotPasswordContainer");
+
     const errBox =
         document.getElementById("authErrorMessage");
 
@@ -59,6 +68,10 @@ function switchAuthTab(tab) {
 
     if (succBox) {
         succBox.classList.add("d-none");
+    }
+
+    if (forgotContainer) {
+        forgotContainer.classList.add("d-none");
     }
 
 
@@ -729,4 +742,156 @@ if (registerForm) {
 
         }
     );
+}
+
+
+/* ==========================================
+   FORGOT PASSWORD / RESET PASSWORD
+========================================== */
+
+function openForgotPasswordView() {
+    const loginFormEl = document.getElementById("loginForm");
+    const registerFormEl = document.getElementById("registerForm");
+    const forgotContainer = document.getElementById("forgotPasswordContainer");
+    const forgotEmailForm = document.getElementById("forgotEmailForm");
+    const resetPasswordForm = document.getElementById("resetPasswordForm");
+    const errBox = document.getElementById("authErrorMessage");
+    const succBox = document.getElementById("authSuccessMessage");
+
+    if (errBox) errBox.classList.add("d-none");
+    if (succBox) succBox.classList.add("d-none");
+    if (loginFormEl) loginFormEl.classList.add("d-none");
+    if (registerFormEl) registerFormEl.classList.add("d-none");
+    if (forgotContainer) forgotContainer.classList.remove("d-none");
+    if (forgotEmailForm) forgotEmailForm.classList.remove("d-none");
+    if (resetPasswordForm) resetPasswordForm.classList.add("d-none");
+
+    const forgotInput = document.getElementById("forgotEmail");
+    if (forgotInput) forgotInput.focus();
+}
+
+window.openForgotPasswordView = openForgotPasswordView;
+
+function showResetCodeStep(emailValue) {
+    const loginFormEl = document.getElementById("loginForm");
+    const registerFormEl = document.getElementById("registerForm");
+    const forgotContainer = document.getElementById("forgotPasswordContainer");
+    const forgotEmailForm = document.getElementById("forgotEmailForm");
+    const resetPasswordForm = document.getElementById("resetPasswordForm");
+
+    if (loginFormEl) loginFormEl.classList.add("d-none");
+    if (registerFormEl) registerFormEl.classList.add("d-none");
+    if (forgotContainer) forgotContainer.classList.remove("d-none");
+    if (forgotEmailForm) forgotEmailForm.classList.add("d-none");
+    if (resetPasswordForm) resetPasswordForm.classList.remove("d-none");
+
+    const resetEmailInput = document.getElementById("resetEmail");
+    const forgotEmailVal = (document.getElementById("forgotEmail")?.value || "").trim();
+    if (resetEmailInput) {
+        resetEmailInput.value = emailValue || forgotEmailVal || resetEmailInput.value || "";
+    }
+    const codeInput = document.getElementById("resetCode");
+    if (codeInput) codeInput.focus();
+}
+
+window.showResetCodeStep = showResetCodeStep;
+
+const forgotEmailFormEl = document.getElementById("forgotEmailForm");
+if (forgotEmailFormEl) {
+    forgotEmailFormEl.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const email = (document.getElementById("forgotEmail")?.value || "").trim().toLowerCase();
+        const sendBtn = document.getElementById("forgotSendBtn");
+
+        if (!email || !email.includes("@")) {
+            showAuthError("Please enter a valid registered email address.");
+            return;
+        }
+
+        if (sendBtn) {
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Sending code...`;
+        }
+
+        try {
+            const response = await fetch(AUTH_FORGOT_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email })
+            });
+            const data = await response.json().catch(() => ({}));
+            if (response.ok) {
+                showResetCodeStep(email);
+                showAuthSuccess(data.message || "Reset code sent to your email. Please check your inbox.");
+            } else {
+                showAuthError(data.detail || "Unable to send reset code. Please check your email.");
+            }
+        } catch (err) {
+            console.error("Forgot password error:", err);
+            showAuthError("Cannot connect to the server. Please make sure FastAPI is running.");
+        } finally {
+            if (sendBtn) {
+                sendBtn.disabled = false;
+                sendBtn.textContent = "Send Reset Code";
+            }
+        }
+    });
+}
+
+const resetPasswordFormEl = document.getElementById("resetPasswordForm");
+if (resetPasswordFormEl) {
+    resetPasswordFormEl.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const email = (document.getElementById("resetEmail")?.value || "").trim().toLowerCase();
+        const code = (document.getElementById("resetCode")?.value || "").trim();
+        const newPassword = document.getElementById("resetNewPassword")?.value || "";
+        const confirmPassword = document.getElementById("resetConfirmPassword")?.value || "";
+        const resetBtn = document.getElementById("resetPasswordBtn");
+
+        if (!email || !email.includes("@")) {
+            showAuthError("Please enter your registered email address.");
+            return;
+        }
+        if (!code) {
+            showAuthError("Please enter the 6-digit reset code from your email.");
+            return;
+        }
+        if (newPassword.length < 8) {
+            showAuthError("New password must be at least 8 characters long.");
+            return;
+        }
+        if (newPassword !== confirmPassword) {
+            showAuthError("Passwords do not match!");
+            return;
+        }
+
+        if (resetBtn) {
+            resetBtn.disabled = true;
+            resetBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Resetting...`;
+        }
+
+        try {
+            const response = await fetch(AUTH_RESET_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, code, new_password: newPassword })
+            });
+            const data = await response.json().catch(() => ({}));
+            if (response.ok) {
+                resetPasswordFormEl.reset();
+                switchAuthTab("login");
+                showAuthSuccess(data.message || "Password reset successful! You can now log in.");
+            } else {
+                showAuthError(data.detail || "Invalid or expired reset code.");
+            }
+        } catch (err) {
+            console.error("Reset password error:", err);
+            showAuthError("Cannot connect to the server. Please make sure FastAPI is running.");
+        } finally {
+            if (resetBtn) {
+                resetBtn.disabled = false;
+                resetBtn.textContent = "Reset Password";
+            }
+        }
+    });
 }

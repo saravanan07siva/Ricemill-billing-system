@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Header
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
-from database import get_db, DB_FILE, TENANT_DIR
+from database import get_db, DB_FILE, TENANT_DIR, SessionLocal
 from auth import verify_token
 from backup_databases import backup_database
 import models
@@ -107,9 +107,27 @@ def get_setting(key: str, db: Session = Depends(get_db)):
     return {"key": setting.key, "value": setting.value, "description": setting.description}
 
 
+def _sync_user_email_from_token(authorization: Optional[str], email_val: str):
+    if not authorization:
+        return
+    raw_token = authorization[7:].strip() if authorization.lower().startswith("bearer ") else authorization.strip()
+    payload = verify_token(raw_token)
+    if not payload or "user_id" not in payload:
+        return
+    auth_db = SessionLocal()
+    try:
+        user = auth_db.query(models.User).filter(models.User.id == payload["user_id"]).first()
+        if user:
+            user.email = email_val.strip().lower() if email_val and email_val.strip() else None
+            auth_db.commit()
+    finally:
+        auth_db.close()
+
+
 @router.put("")
 def update_multiple_settings(
     settings_in: schemas.SettingsUpdate,
+    authorization: Optional[str] = Header(None),
     db: Session = Depends(get_db)
 ):
     for item in settings_in.settings:
@@ -120,6 +138,8 @@ def update_multiple_settings(
                 setting.description = item.description
         else:
             db.add(models.MillSetting(key=item.key, value=item.value, description=item.description))
+        if item.key == "owner_email":
+            _sync_user_email_from_token(authorization, item.value or "")
 
     db.commit()
     return {"message": "Settings updated successfully"}
@@ -129,6 +149,7 @@ def update_multiple_settings(
 def update_single_setting(
     key: str,
     payload: Dict[str, Any],
+    authorization: Optional[str] = Header(None),
     db: Session = Depends(get_db)
 ):
     val = payload.get("value")
@@ -137,6 +158,9 @@ def update_single_setting(
         setting.value = str(val) if val is not None else ""
     else:
         db.add(models.MillSetting(key=key, value=str(val) if val is not None else ""))
+
+    if key == "owner_email":
+        _sync_user_email_from_token(authorization, str(val) if val is not None else "")
 
     db.commit()
     return {"key": key, "value": val, "message": "Setting saved"}
