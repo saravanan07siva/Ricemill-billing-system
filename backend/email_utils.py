@@ -22,6 +22,8 @@ def send_password_reset_email(
     port_raw = os.getenv("SMTP_PORT", "587").strip()
     username_cfg = os.getenv("SMTP_USERNAME", "").strip()
     password_cfg = os.getenv("SMTP_PASSWORD", "").strip()
+    if "gmail" in host.lower():
+        password_cfg = password_cfg.replace(" ", "")
     from_addr = os.getenv("SMTP_FROM", "").strip() or username_cfg
     use_ssl = os.getenv("SMTP_USE_SSL", "").strip().lower() in ("1", "true", "yes")
 

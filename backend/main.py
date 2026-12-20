@@ -14,13 +14,13 @@ def _load_local_env():
     for env_path in (os.path.join(root_dir, ".env"), os.path.join(backend_dir, ".env")):
         if not os.path.isfile(env_path):
             continue
-        with open(env_path, "r", encoding="utf-8") as env_file:
+        with open(env_path, "r", encoding="utf-8-sig") as env_file:
             for raw_line in env_file:
                 line = raw_line.strip()
                 if not line or line.startswith("#") or "=" not in line:
                     continue
                 key, value = line.split("=", 1)
-                key = key.strip()
+                key = key.lstrip("\ufeff").strip()
                 value = value.strip().strip('"').strip("'")
                 if key:
                     os.environ.setdefault(key, value)
