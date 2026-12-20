@@ -203,43 +203,48 @@ def forgot_password(request: schemas.ForgotPasswordRequest, db: Session = Depend
         )
 
     user, mill_name = _find_user_by_email(email_lower, db)
-    if user and user.is_active == 1:
-        db.query(models.PasswordResetCode).filter(
-            models.PasswordResetCode.user_id == user.id,
-            models.PasswordResetCode.used == 0,
-        ).update({"used": 1})
-
-        reset_code = f"{secrets.randbelow(1000000):06d}"
-        code_hash, salt = hash_password(reset_code)
-        reset_entry = models.PasswordResetCode(
-            user_id=user.id,
-            email=email_lower,
-            code_hash=code_hash,
-            salt=salt,
-            expires_at=datetime.utcnow() + timedelta(minutes=15),
-            used=0,
-            attempts=0,
+    if not user or user.is_active != 1:
+        raise HTTPException(
+            status_code=404,
+            detail="No active account found with this email address. Please register an account with this email or save it in Mill Profile first.",
         )
-        db.add(reset_entry)
-        db.commit()
 
-        try:
-            send_password_reset_email(
-                to_email=email_lower,
-                username=user.username,
-                mill_name=mill_name,
-                reset_code=reset_code,
-            )
-        except Exception as exc:
-            reset_entry.used = 1
-            db.commit()
-            raise HTTPException(
-                status_code=502,
-                detail=f"Could not send reset email: {exc}",
-            )
+    db.query(models.PasswordResetCode).filter(
+        models.PasswordResetCode.user_id == user.id,
+        models.PasswordResetCode.used == 0,
+    ).update({"used": 1})
+
+    reset_code = f"{secrets.randbelow(1000000):06d}"
+    code_hash, salt = hash_password(reset_code)
+    reset_entry = models.PasswordResetCode(
+        user_id=user.id,
+        email=email_lower,
+        code_hash=code_hash,
+        salt=salt,
+        expires_at=datetime.utcnow() + timedelta(minutes=15),
+        used=0,
+        attempts=0,
+    )
+    db.add(reset_entry)
+    db.commit()
+
+    try:
+        send_password_reset_email(
+            to_email=email_lower,
+            username=user.username,
+            mill_name=mill_name,
+            reset_code=reset_code,
+        )
+    except Exception as exc:
+        reset_entry.used = 1
+        db.commit()
+        raise HTTPException(
+            status_code=502,
+            detail=f"Could not send reset email: {exc}",
+        )
 
     return {
-        "message": "If an account is registered with that email, a 6-digit reset code has been sent to your mail."
+        "message": "A 6-digit reset code has been sent to your mail."
     }
 
 

@@ -146,8 +146,25 @@ def _send_via_webhook(
         follow_redirects=True,
         timeout=20.0,
     )
+    body = (resp.text or "").strip()
+    body_lower = body.lower()
+
+    if resp.status_code == 403 and ("<html" in body_lower or "<!doctype" in body_lower):
+        raise RuntimeError(
+            "Email webhook returned 403 Forbidden. In Google Apps Script, set 'Who has access' to 'Anyone', deploy a new version, and update EMAIL_WEBHOOK_URL in Render."
+        )
     if resp.status_code >= 400:
-        raise RuntimeError(f"Email webhook error ({resp.status_code}): {resp.text}")
+        raise RuntimeError(f"Email webhook error ({resp.status_code}): {body[:300]}")
+    if body_lower.startswith("<!doctype") or body_lower.startswith("<html"):
+        raise RuntimeError(
+            "Email webhook returned an HTML page instead of OK. In Google Apps Script, set 'Who has access' to 'Anyone' and redeploy."
+        )
+    if "unauthorized" in body_lower:
+        raise RuntimeError(
+            "Email webhook rejected EMAIL_WEBHOOK_SECRET as Unauthorized. Ensure EMAIL_WEBHOOK_SECRET in Render matches the secret in your Google Apps Script."
+        )
+    if body_lower and "error" in body_lower and not body_lower.startswith("ok"):
+        raise RuntimeError(f"Email webhook returned an error: {body[:300]}")
 
 
 def send_password_reset_email(

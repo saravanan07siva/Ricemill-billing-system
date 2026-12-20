@@ -73,6 +73,9 @@ def test_full_backend():
 
         auth_router.send_password_reset_email = _fake_send
 
+        r_unknown_forgot = client.post("/auth/forgot-password", json={"email": "not-registered@example.com"})
+        assert r_unknown_forgot.status_code == 404, f"Expected 404 for unknown email, got {r_unknown_forgot.status_code}"
+
         r_forgot = client.post("/auth/forgot-password", json={"email": test_email})
         assert r_forgot.status_code == 200, f"Forgot password failed: {r_forgot.text}"
         assert captured_reset.get("to") == test_email
