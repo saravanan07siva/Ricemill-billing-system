@@ -199,7 +199,7 @@ def forgot_password(request: schemas.ForgotPasswordRequest, db: Session = Depend
     if not is_smtp_configured():
         raise HTTPException(
             status_code=503,
-            detail="Email reset is not configured on the server yet. Please set SMTP_HOST, SMTP_USERNAME, and SMTP_PASSWORD.",
+            detail="Email reset is not configured on the server yet. Please set EMAIL_WEBHOOK_URL or BREVO_API_KEY (for Render Free Tier) or SMTP settings.",
         )
 
     user, mill_name = _find_user_by_email(email_lower, db)
